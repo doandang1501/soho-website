@@ -1,16 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { motion, AnimatePresence } from "framer-motion";
 import { validateBooking, type BookingValidationError } from "@/lib/booking";
 import DatePicker from "@/components/ui/DatePicker";
-
-// Lazy-load BookingModal to reduce initial JS payload
-const BookingModal = dynamic(() => import("@/components/booking/BookingModal"), {
-  ssr: false,
-});
+import { useRouter } from "@/navigation";
 
 const EASE: [number, number, number, number] = [0.25, 0.46, 0.45, 0.94];
 
@@ -71,6 +66,7 @@ function Counter({
 // ── Main BookingBar ───────────────────────────────────────────────────────────
 export default function BookingBar() {
   const t = useTranslations("booking");
+  const router = useRouter();
 
   const todayDate = new Date();
   todayDate.setHours(0, 0, 0, 0);
@@ -83,40 +79,38 @@ export default function BookingBar() {
   const [error,    setError]    = useState<BookingValidationError | null>(null);
   const [mobileExpanded, setMobileExpanded] = useState(false);
 
-  // Booking modal state
-  const [modalOpen, setModalOpen] = useState(false);
-  const [preselectedRoomKey, setPreselectedRoomKey] = useState<string | undefined>(undefined);
-
   // Listen to open-booking-modal event from room detail pages / room cards
   useEffect(() => {
     const handleOpenModal = (e: any) => {
       const detail = e.detail;
-      const formatIso = (d: Date) => d.toISOString().split("T")[0];
+      const formatIso = (d: Date) => {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      };
 
-      if (!checkIn) {
-        const tomorrow = new Date();
-        tomorrow.setDate(tomorrow.getDate() + 1);
-        setCheckIn(formatIso(tomorrow));
-      }
-      if (!checkOut) {
-        const dayAfter = new Date();
-        dayAfter.setDate(dayAfter.getDate() + 3);
-        setCheckOut(formatIso(dayAfter));
-      }
+      const cIn = checkIn || formatIso(new Date(Date.now() + 86400000));
+      const cOut = checkOut || formatIso(new Date(Date.now() + 86400000 * 3));
+
+      const query = new URLSearchParams({
+        checkIn: cIn,
+        checkOut: cOut,
+        rooms: String(rooms || 1),
+        adults: String(adults || 1),
+        children: String(children || 0),
+      });
 
       if (detail?.preselectedRoomKey) {
-        setPreselectedRoomKey(detail.preselectedRoomKey);
-      } else {
-        setPreselectedRoomKey(undefined);
+        query.set("preselectedRoomKey", detail.preselectedRoomKey);
       }
 
-      setError(null);
-      setModalOpen(true);
+      router.push(`/booking?${query.toString()}`);
     };
 
     window.addEventListener("open-booking-modal", handleOpenModal);
     return () => window.removeEventListener("open-booking-modal", handleOpenModal);
-  }, [checkIn, checkOut]);
+  }, [checkIn, checkOut, rooms, adults, children, router]);
 
   const handleCheckIn = (v: string) => {
     setCheckIn(v);
@@ -131,8 +125,16 @@ export default function BookingBar() {
       return;
     }
     setError(null);
-    setPreselectedRoomKey(undefined);
-    setModalOpen(true);
+
+    const query = new URLSearchParams({
+      checkIn,
+      checkOut,
+      rooms: String(rooms),
+      adults: String(adults),
+      children: String(children),
+    });
+
+    router.push(`/booking?${query.toString()}`);
   };
 
   const minCheckOutDate = checkIn
@@ -297,20 +299,6 @@ export default function BookingBar() {
           )}
         </AnimatePresence>
       </div>
-
-      {/* ── Direct Booking Modal ────────────────────────────────────────── */}
-      <BookingModal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        searchParams={{
-          checkIn,
-          checkOut,
-          rooms,
-          adults,
-          children,
-          preselectedRoomKey,
-        }}
-      />
     </>
   );
 }

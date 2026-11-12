@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
+import { Link } from "@/navigation";
 
 const SLIDES = [
   { src: "/images/hero_1.webp", alt: "SOHO Residence & Hotel - Không gian lưu trú tiện nghi giữa trung tâm Sài Gòn" },
@@ -180,11 +181,8 @@ export default function HeroSection() {
           </a>
 
           {/* Button 2: Kiểm tra phòng trống */}
-          <button
-            type="button"
-            onClick={() => {
-              window.dispatchEvent(new CustomEvent("open-booking-modal"));
-            }}
+          <Link
+            href="/booking"
             className="
               inline-flex items-center gap-3
               border border-white/70 !text-white bg-white/10 backdrop-blur-sm
@@ -196,7 +194,7 @@ export default function HeroSection() {
             "
           >
             {t("checkAvailability")}
-          </button>
+          </Link>
         </motion.div>
 
         {/* ── Slide indicators ─────────────────────────────────────────────── */}

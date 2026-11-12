@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Link } from "@/navigation";
 import AnimateInView from "@/components/ui/AnimateInView";
 
 const CHANNELS = [
@@ -121,11 +122,8 @@ export default function ContactSection() {
             </div>
 
             <div className="flex flex-wrap gap-4 items-center justify-center flex-shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  window.dispatchEvent(new CustomEvent("open-booking-modal"));
-                }}
+              <Link
+                href="/booking"
                 className="
                   inline-flex items-center gap-2.5
                   bg-[#c99a2c] text-white
@@ -138,7 +136,7 @@ export default function ContactSection() {
                 "
               >
                 {t("cta.checkRooms")}
-              </button>
+              </Link>
 
               <a
                 href="tel:+84917719966"

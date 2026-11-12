@@ -137,8 +137,16 @@ export default function Header() {
             </nav>
 
             {/* Right side: language + mobile toggle */}
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3 sm:gap-4">
               <LanguageSwitcher />
+
+              {/* Direct Booking CTA (The Bok style) */}
+              <Link
+                href={localePath("/booking")}
+                className="hidden sm:inline-flex items-center gap-1.5 bg-[#c99a2c] text-white px-4 py-2 rounded-lg font-sans text-xs uppercase font-bold tracking-wider hover:bg-[#a77b1b] transition-all shadow-xs"
+              >
+                Đặt phòng
+              </Link>
 
               {/* Mobile hamburger */}
               <button
@@ -213,7 +221,17 @@ export default function Header() {
               })}
             </nav>
 
-            <div className="mt-16 text-sm text-[#6c757d] font-sans tracking-widest uppercase">
+            <div className="mt-8">
+              <Link
+                href={localePath("/booking")}
+                onClick={() => setMobileOpen(false)}
+                className="w-full inline-flex items-center justify-center bg-[#c99a2c] text-white py-3.5 rounded-xl font-sans text-xs uppercase font-bold tracking-wider shadow-sm"
+              >
+                Đặt phòng ngay →
+              </Link>
+            </div>
+
+            <div className="mt-8 text-xs text-[#6c757d] font-sans tracking-widest uppercase">
               booking@sohoresidencehotel.vn
             </div>
           </motion.div>

@@ -1,0 +1,1771 @@
+"use client";
+
+import { useState, useEffect, useRef, useMemo, useTransition } from "react";
+import Image from "next/image";
+import { useSearchParams } from "next/navigation";
+import { useTranslations, useLocale } from "next-intl";
+import { motion, AnimatePresence } from "framer-motion";
+import DatePicker from "@/components/ui/DatePicker";
+import type { AvailableRoomType, RatePlan } from "@/lib/gohost";
+import { Link, useRouter } from "@/navigation";
+
+const EASE: [number, number, number, number] = [0.25, 0.46, 0.45, 0.94];
+
+const WISE_CURRENCIES = [
+  {
+    code: "SGD",
+    name: "Đô la Singapore (SGD)",
+    method: "FAST / PayNow",
+    bank: "Wise Asia-Pacific Pte. Ltd.",
+    accountNumber: "337-134-96",
+    codeLabel: "Bank Code",
+    codeValue: "0516",
+  },
+  {
+    code: "GBP",
+    name: "Bảng Anh (GBP)",
+    method: "Faster Payments",
+    bank: "Wise Payments Limited",
+    accountNumber: "67509291",
+    codeLabel: "Sort Code",
+    codeValue: "60-84-64",
+  },
+  {
+    code: "CAD",
+    name: "Đô la Canada (CAD)",
+    method: "EFT",
+    bank: "Wise Payments Canada Inc.",
+    accountNumber: "104260989",
+    codeLabel: "Institution / Branch",
+    codeValue: "Institution: 705 | Branch: 00001",
+  },
+  {
+    code: "PHP",
+    name: "Peso Philippines (PHP)",
+    method: "InstaPay",
+    bank: "Wise Pilipinas Inc.",
+    accountNumber: "2012265198",
+    codeLabel: "BRSTN",
+    codeValue: "01828-001-6",
+  },
+  {
+    code: "NZD",
+    name: "Đô la New Zealand (NZD)",
+    method: "Local Bank Transfer",
+    bank: "Wise Payments New Zealand Ltd.",
+    accountNumber: "04-2021-0438828-89",
+  },
+  {
+    code: "EUR",
+    name: "Euro (EUR)",
+    method: "SEPA Instant",
+    bank: "Wise Europe SA",
+    accountNumber: "BE73 9030 5992 7760",
+    codeLabel: "IBAN",
+    codeValue: "BE73 9030 5992 7760",
+  },
+];
+
+// ── Copy Icon Only Button ─────────────────────────────────────────────────────
+function CopyIconButton({
+  valueToCopy,
+  title = "Sao chép",
+}: {
+  valueToCopy: string;
+  title?: string;
+}) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(valueToCopy);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // fallback
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleCopy}
+      title={title}
+      className="p-1 rounded text-[#6c757d] hover:text-[#c99a2c] hover:bg-[#c99a2c]/10 transition-colors cursor-pointer shrink-0 inline-flex items-center gap-1"
+      aria-label={title}
+    >
+      {copied ? (
+        <span className="text-[10px] text-emerald-600 font-sans font-semibold flex items-center gap-0.5 shrink-0">
+          ✓ Đã chép
+        </span>
+      ) : (
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+        </svg>
+      )}
+    </button>
+  );
+}
+
+// ── Currency Flag SVG Component ───────────────────────────────────────────────
+function CurrencyFlag({ code }: { code: string }) {
+  switch (code) {
+    case "SGD":
+      return (
+        <svg className="w-5 h-3.5 rounded-[2px] shadow-xs shrink-0" viewBox="0 0 640 480">
+          <path fill="#ed2939" d="M0 0h640v240H0z" />
+          <path fill="#fff" d="M0 240h640v240H0z" />
+          <path fill="#fff" d="M205 120a70 70 0 1 1-140 0 70 70 0 0 1 140 0" />
+          <path fill="#ed2939" d="M216 120a60 60 0 1 1-120 0 60 60 0 0 1 120 0" />
+        </svg>
+      );
+    case "GBP":
+      return (
+        <svg className="w-5 h-3.5 rounded-[2px] shadow-xs shrink-0" viewBox="0 0 640 480">
+          <path fill="#012169" d="M0 0h640v480H0z" />
+          <path fill="#fff" d="m75 0 245 180L565 0h75v60L435 240l205 180v60h-75L320 300 75 480H0v-60l205-180L0 60V0z" />
+          <path fill="#c8102e" d="m425 285 215 155v40h-40L390 320zm-210-90L0 40V0h40l210 160zm-15 90L0 440v40h40l185-140zm240-90L640 40V0h-40L380 150z" />
+          <path fill="#fff" d="M260 0h120v480H260zM0 180h640v120H0z" />
+          <path fill="#c8102e" d="M280 0h80v480h-80zM0 200h640v80H0z" />
+        </svg>
+      );
+    case "CAD":
+      return (
+        <svg className="w-5 h-3.5 rounded-[2px] shadow-xs shrink-0" viewBox="0 0 640 480">
+          <path fill="#f00" d="M0 0h160v480H0zm480 0h160v480H480z" />
+          <path fill="#fff" d="M160 0h320v480H160z" />
+          <path fill="#f00" d="m320 90 20 40 40-10-15 45 35 15-30 20 15 40-40-10-5 50h-40l-5-50-40 10 15-40-30-20 35-15-15-45 40 10z" />
+        </svg>
+      );
+    case "PHP":
+      return (
+        <svg className="w-5 h-3.5 rounded-[2px] shadow-xs shrink-0" viewBox="0 0 640 480">
+          <path fill="#0038a8" d="M0 0h640v240H0z" />
+          <path fill="#ce1126" d="M0 240h640v240H0z" />
+          <path fill="#fff" d="m0 0 360 240L0 480z" />
+          <circle cx="110" cy="240" r="40" fill="#fcd116" />
+        </svg>
+      );
+    case "NZD":
+      return (
+        <svg className="w-5 h-3.5 rounded-[2px] shadow-xs shrink-0" viewBox="0 0 640 480">
+          <path fill="#00247d" d="M0 0h640v480H0z" />
+          <path fill="#fff" d="m0 0 240 180H0zm320 0-80 60V0zM0 240l80-60H0z" />
+          <path fill="#cc142b" d="m480 120 10 30h30l-25 20 10 30-25-20-25 20 10-30-25-20h30zm80 140 8 24h24l-20 16 8 24-20-16-20 16 8-24-20-16h24z" />
+        </svg>
+      );
+    case "EUR":
+      return (
+        <svg className="w-5 h-3.5 rounded-[2px] shadow-xs shrink-0" viewBox="0 0 640 480">
+          <path fill="#039" d="M0 0h640v480H0z" />
+          <circle cx="320" cy="140" r="14" fill="#fc0" />
+          <circle cx="320" cy="340" r="14" fill="#fc0" />
+          <circle cx="220" cy="240" r="14" fill="#fc0" />
+          <circle cx="420" cy="240" r="14" fill="#fc0" />
+          <circle cx="250" cy="170" r="14" fill="#fc0" />
+          <circle cx="390" cy="170" r="14" fill="#fc0" />
+          <circle cx="250" cy="310" r="14" fill="#fc0" />
+          <circle cx="390" cy="310" r="14" fill="#fc0" />
+        </svg>
+      );
+    default:
+      return null;
+  }
+}
+
+// ── Default Room Specs Info ───────────────────────────────────────────────────
+const ROOM_EXTRAS: Record<
+  string,
+  {
+    bed: string;
+    size: string;
+    amenities: string[];
+    descriptionVi: string;
+    descriptionEn: string;
+    descriptionZh: string;
+  }
+> = {
+  studio: {
+    bed: "1 giường King",
+    size: "30m²",
+    amenities: [
+      "WiFi miễn phí",
+      "Máy lạnh 2 chiều",
+      "Smart TV",
+      "Bếp nấu riêng",
+      "Tủ lạnh & lò vi sóng",
+      "Máy giặt & ban công riêng",
+    ],
+    descriptionVi:
+      "Không gian hiện đại, ấm cúng và đầy đủ tiện nghi bếp, máy giặt riêng — lý tưởng cho 1-2 khách.",
+    descriptionEn:
+      "Modern and cozy living space with private kitchen and washing machine — ideal for 1-2 guests.",
+    descriptionZh: "现代温馨的居住空间，配有独立厨房与专属洗衣机，适合1-2人入住。",
+  },
+  twobed: {
+    bed: "2 phòng ngủ (2 King)",
+    size: "55m²",
+    amenities: [
+      "WiFi miễn phí",
+      "Máy lạnh từng phòng",
+      "Smart TV phòng khách",
+      "Bếp đầy đủ dụng cụ",
+      "Tủ lạnh 2 cánh",
+      "Máy giặt & ban công thoáng",
+    ],
+    descriptionVi:
+      "Căn hộ 2 phòng ngủ tiện nghi, phù hợp cho gia đình hoặc nhóm bạn từ 3-4 khách nghỉ dưỡng tại Quận 1.",
+    descriptionEn:
+      "Comfortable 2-bedroom residence, perfect for families or small groups of 3-4 guests.",
+    descriptionZh: "舒适的两居室公寓，非常适合3-4人的家庭或朋友结伴出行。",
+  },
+  threebed: {
+    bed: "3 phòng ngủ (3 King)",
+    size: "95m²",
+    amenities: [
+      "WiFi miễn phí",
+      "Máy lạnh từng phòng",
+      "Smart TV lớn",
+      "Bếp nấu gia đình",
+      "Bàn ăn & phòng khách rộng",
+      "Máy giặt & ban công dài",
+    ],
+    descriptionVi:
+      "Không gian 95m² sang trọng với 3 phòng ngủ riêng biệt, phòng khách rộng rãi cho đại gia đình 5-6 khách.",
+    descriptionEn:
+      "Spacious 95m² luxury residence featuring 3 private bedrooms and large living area for 5-6 guests.",
+    descriptionZh: "豪华95平米三居室公寓，拥有宽敞客厅与独立卧室，适合5-6人大家庭入住。",
+  },
+};
+
+export default function BookingPageClient() {
+  const t = useTranslations("booking");
+  const locale = useLocale();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  // Helper date functions
+  const formatDateISO = (d: Date) => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  };
+
+  const tomorrow = useMemo(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    return d;
+  }, []);
+
+  const dayAfterTomorrow = useMemo(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 3);
+    return d;
+  }, []);
+
+  // Form search state
+  const [checkIn, setCheckIn] = useState<string>(
+    searchParams.get("checkIn") || formatDateISO(tomorrow)
+  );
+  const [checkOut, setCheckOut] = useState<string>(
+    searchParams.get("checkOut") || formatDateISO(dayAfterTomorrow)
+  );
+  const [adults, setAdults] = useState<number>(
+    parseInt(searchParams.get("adults") || "1", 10) || 1
+  );
+  const [children, setChildren] = useState<number>(
+    parseInt(searchParams.get("children") || "0", 10) || 0
+  );
+
+  // Stepper flow: 1: select_room, 2: guest_info, 3: payment, 4: success
+  const [currentStep, setCurrentStep] = useState<1 | 2 | 3 | 4>(1);
+
+  // Availability state
+  const [rooms, setRooms] = useState<AvailableRoomType[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [searchError, setSearchError] = useState("");
+
+  // Room quantities selection: { [roomTypeId]: quantity }
+  const [selectedQuantities, setSelectedQuantities] = useState<Record<string, number>>({});
+
+  // Room preview modal
+  const [previewRoom, setPreviewRoom] = useState<AvailableRoomType | null>(null);
+
+  // Mobile drawer summary open state
+  const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
+
+  // Guest info form state
+  const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [notes, setNotes] = useState("");
+  const [formError, setFormError] = useState("");
+
+  // Payment state
+  const [paymentMethod, setPaymentMethod] = useState<"wise" | "zelle" | null>(null);
+  const [selectedCurrency, setSelectedCurrency] = useState("SGD");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [createdBooking, setCreatedBooking] = useState<any>(null);
+
+  const wiseRef = useRef<HTMLDivElement>(null);
+  const zelleRef = useRef<HTMLDivElement>(null);
+
+  const calculateNights = (inDate: string, outDate: string) => {
+    if (!inDate || !outDate) return 1;
+    const start = new Date(inDate).getTime();
+    const end = new Date(outDate).getTime();
+    const diff = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+    return diff > 0 ? diff : 1;
+  };
+
+  const nights = calculateNights(checkIn, checkOut);
+
+  // Fetch room availability from API
+  const fetchAvailability = async (cIn = checkIn, cOut = checkOut, ad = adults, ch = children) => {
+    setIsLoading(true);
+    setSearchError("");
+    try {
+      const query = new URLSearchParams({
+        checkIn: cIn,
+        checkOut: cOut,
+        adults: String(ad),
+        children: String(ch),
+      });
+
+      const res = await fetch(`/api/gohost/availability?${query.toString()}`);
+      const data = await res.json();
+
+      if (!data.success) {
+        setSearchError(data.error || "Không thể kiểm tra phòng trống. Vui lòng thử lại.");
+        setRooms([]);
+      } else {
+        const list: AvailableRoomType[] = data.data || [];
+        setRooms(list);
+
+        // Preselect room key if requested in URL
+        const preselectKey = searchParams.get("preselectedRoomKey");
+        if (preselectKey) {
+          const match = list.find((r) => r.meta?.key === preselectKey);
+          if (match && match.quantity > 0) {
+            setSelectedQuantities({ [match.id]: 1 });
+          }
+        }
+      }
+    } catch (err: any) {
+      setSearchError(err.message || "Lỗi kết nối khi tải danh sách phòng.");
+      setRooms([]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchAvailability(checkIn, checkOut, adults, children);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Format currency
+  const formatPrice = (amount: number) => {
+    return new Intl.NumberFormat("vi-VN").format(amount) + " VNĐ";
+  };
+
+  // Format short date for display: DD/MM/YYYY
+  const formatDisplayDate = (iso: string) => {
+    if (!iso) return "";
+    const [y, m, d] = iso.split("-");
+    return `${d}/${m}/${y}`;
+  };
+
+  // Handle room quantity counter (+ / -)
+  const handleQuantityChange = (roomId: string, maxQty: number, delta: number) => {
+    setSelectedQuantities((prev) => {
+      const current = prev[roomId] || 0;
+      const updated = Math.max(0, Math.min(maxQty, current + delta));
+      if (updated === 0) {
+        const copy = { ...prev };
+        delete copy[roomId];
+        return copy;
+      }
+      return { ...prev, [roomId]: updated };
+    });
+  };
+
+  // Calculate totals
+  const { totalRoomsCount, totalPrice, selectedItems } = useMemo(() => {
+    let count = 0;
+    let total = 0;
+    const items: Array<{ room: AvailableRoomType; qty: number; subtotal: number }> = [];
+
+    for (const [roomId, qty] of Object.entries(selectedQuantities)) {
+      if (qty > 0) {
+        const room = rooms.find((r) => r.id === roomId);
+        if (room) {
+          const ratePlan = room.rate_plans?.[0];
+          const estimated = ratePlan?.estimated_total_price || 0;
+          const subtotal = estimated * qty;
+          count += qty;
+          total += subtotal;
+          items.push({ room, qty, subtotal });
+        }
+      }
+    }
+
+    return { totalRoomsCount: count, totalPrice: total, selectedItems: items };
+  }, [selectedQuantities, rooms]);
+
+  // Handle Search Submission
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!checkIn || !checkOut) {
+      setSearchError("Vui lòng chọn ngày nhận phòng và ngày trả phòng.");
+      return;
+    }
+    if (checkOut <= checkIn) {
+      setSearchError("Ngày trả phòng phải sau ngày nhận phòng.");
+      return;
+    }
+    setSelectedQuantities({});
+    setCurrentStep(1);
+    fetchAvailability(checkIn, checkOut, adults, children);
+  };
+
+  // Toggle payment accordion
+  const handleSelectPayment = (method: "wise" | "zelle") => {
+    if (paymentMethod === method) {
+      setPaymentMethod(null);
+      return;
+    }
+    setPaymentMethod(method);
+    setFormError("");
+    setTimeout(() => {
+      const target = method === "wise" ? wiseRef.current : zelleRef.current;
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }, 120);
+  };
+
+  // Handle Booking submission
+  const handleSubmitBooking = async () => {
+    if (selectedItems.length === 0) {
+      setFormError("Vui lòng chọn ít nhất 1 phòng.");
+      return;
+    }
+    if (!fullName.trim()) {
+      setFormError("Vui lòng nhập họ và tên khách hàng.");
+      setCurrentStep(2);
+      return;
+    }
+    if (!phone.trim()) {
+      setFormError("Vui lòng nhập số điện thoại để lễ tân liên hệ xác nhận.");
+      setCurrentStep(2);
+      return;
+    }
+    if (!paymentMethod) {
+      setFormError("Vui lòng chọn phương thức thanh toán (Wise hoặc Zelle).");
+      return;
+    }
+
+    setIsSubmitting(true);
+    setFormError("");
+
+    try {
+      const primaryItem = selectedItems[0];
+      const ratePlan = primaryItem.room.rate_plans?.[0];
+
+      const roomSummaryNote = selectedItems
+        .map((it) => `${it.room.meta?.nameVi || it.room.title} (x${it.qty})`)
+        .join(", ");
+
+      const paymentNote =
+        paymentMethod === "wise"
+          ? `[Phương thức TT: Wise (${selectedCurrency})]`
+          : `[Phương thức TT: Zelle (USD)]`;
+
+      const fullNotes = [notes.trim(), `[Phòng: ${roomSummaryNote}]`, paymentNote]
+        .filter(Boolean)
+        .join(" - ");
+
+      const payload = {
+        checkIn,
+        checkOut,
+        roomTypeId: primaryItem.room.id,
+        ratePlanId: ratePlan?.id,
+        adults,
+        children,
+        customer: {
+          name: fullName.trim(),
+          phone: phone.trim(),
+          email: email.trim() || undefined,
+        },
+        notes: fullNotes,
+        estimatedPrice: totalPrice,
+        daysBreakdown: ratePlan?.days_breakdown,
+      };
+
+      const res = await fetch("/api/gohost/book", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+
+      if (!data.success) {
+        setFormError(data.error || "Đặt phòng không thành công. Vui lòng thử lại.");
+        setIsSubmitting(false);
+        return;
+      }
+
+      setCreatedBooking(data.data);
+      setCurrentStep(4);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err: any) {
+      setFormError(err.message || "Lỗi kết nối khi gửi thông tin đặt phòng.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const currentWiseInfo =
+    WISE_CURRENCIES.find((c) => c.code === selectedCurrency) || WISE_CURRENCIES[0];
+
+  const minCheckOutDate = checkIn
+    ? new Date(new Date(checkIn).getTime() + 86400000)
+    : tomorrow;
+
+  return (
+    <div className="min-h-screen bg-[#fcfcfd] text-[#1e2022] pb-28 lg:pb-20">
+      {/* ── Top Hero Title Banner (The Bok Phú Quốc Style) ────────────────── */}
+      <section className="bg-gradient-to-r from-[#191b1d] via-[#23272a] to-[#191b1d] text-white py-12 md:py-16 px-5 sm:px-8 border-b border-[#343a40]">
+        <div className="max-w-7xl mx-auto text-center md:text-left">
+          <div className="flex items-center gap-2 mb-2 justify-center md:justify-start">
+            <span className="w-5 h-px bg-[#c99a2c]" />
+            <span className="font-sans text-[11px] tracking-[0.25em] uppercase text-[#e8b948] font-bold">
+              SOHO Residence & Hotel
+            </span>
+          </div>
+          <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal tracking-wide text-white mb-3">
+            Đặt phòng trực tuyến
+          </h1>
+          <p className="font-sans text-xs sm:text-sm text-[#adb5bd] max-w-xl">
+            Chọn ngày lưu trú, xem phòng còn trống và đặt phòng nhanh chóng với giá ưu đãi trực tiếp.
+          </p>
+        </div>
+      </section>
+
+      {/* ── Stepper Navigation (3 Bước The Bok) ────────────────────────────── */}
+      <div className="bg-white border-b border-[#e9ecef] sticky top-16 sm:top-20 z-30 shadow-xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-3.5 flex items-center justify-center sm:justify-start gap-2 sm:gap-4 overflow-x-auto">
+          {/* Step 1 */}
+          <button
+            type="button"
+            onClick={() => {
+              if (currentStep > 1 && currentStep < 4) setCurrentStep(1);
+            }}
+            className={`
+              inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-sans transition-all cursor-pointer whitespace-nowrap
+              ${currentStep === 1
+                ? "bg-[#c99a2c] text-white font-bold shadow-xs"
+                : currentStep > 1
+                ? "text-[#1e2022] font-semibold hover:text-[#c99a2c]"
+                : "text-[#adb5bd]"
+              }
+            `}
+          >
+            <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[10px]">
+              1
+            </span>
+            <span>XÁC NHẬN PHÒNG</span>
+          </button>
+
+          <span className="text-[#dee2e6] text-xs">›</span>
+
+          {/* Step 2 */}
+          <button
+            type="button"
+            onClick={() => {
+              if (totalRoomsCount > 0 && currentStep < 4) setCurrentStep(2);
+            }}
+            className={`
+              inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-sans transition-all whitespace-nowrap
+              ${currentStep === 2
+                ? "bg-[#c99a2c] text-white font-bold shadow-xs cursor-pointer"
+                : currentStep > 2
+                ? "text-[#1e2022] font-semibold hover:text-[#c99a2c] cursor-pointer"
+                : "text-[#adb5bd] cursor-not-allowed"
+              }
+            `}
+          >
+            <span className="w-5 h-5 rounded-full bg-black/10 flex items-center justify-center text-[10px]">
+              2
+            </span>
+            <span>THÔNG TIN KHÁCH</span>
+          </button>
+
+          <span className="text-[#dee2e6] text-xs">›</span>
+
+          {/* Step 3 */}
+          <button
+            type="button"
+            className={`
+              inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-sans transition-all whitespace-nowrap
+              ${currentStep === 3
+                ? "bg-[#c99a2c] text-white font-bold shadow-xs cursor-pointer"
+                : "text-[#adb5bd] cursor-not-allowed"
+              }
+            `}
+          >
+            <span className="w-5 h-5 rounded-full bg-black/10 flex items-center justify-center text-[10px]">
+              3
+            </span>
+            <span>THANH TOÁN</span>
+          </button>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        {/* ── STEP 4: SUCCESS VIEW ─────────────────────────────────────────── */}
+        {currentStep === 4 && createdBooking && (
+          <div className="max-w-2xl mx-auto py-12 px-6 bg-white rounded-2xl border border-[#e9ecef] shadow-lg text-center">
+            <div className="w-16 h-16 rounded-full bg-emerald-50 border-2 border-emerald-500 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-4">
+              ✓
+            </div>
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#1e2022] mb-2">
+              Đặt phòng thành công!
+            </h2>
+            <p className="font-sans text-xs sm:text-sm text-[#6c757d] mb-6">
+              Đơn đặt phòng của quý khách đã được tạo thành công trên hệ thống SOHO Residence & Hotel.
+            </p>
+
+            <div className="border border-[#c99a2c]/60 bg-[#fdfaf3] px-6 py-4 rounded-xl mb-6 inline-block">
+              <span className="font-sans text-[10px] tracking-[0.2em] uppercase text-[#6c757d] block mb-1">
+                MÃ ĐẶT PHÒNG (BOOKING ID)
+              </span>
+              <span className="font-mono text-xl sm:text-2xl font-bold text-[#1e2022] tracking-wider">
+                {createdBooking.id?.slice(0, 8).toUpperCase()}
+              </span>
+            </div>
+
+            <div className="border border-[#e9ecef] bg-[#f8f9fa] rounded-xl p-4 text-left font-sans text-xs space-y-2.5 mb-6">
+              <div className="flex justify-between py-1 border-b border-[#e9ecef]">
+                <span className="text-[#6c757d]">Khách hàng:</span>
+                <span className="font-semibold text-[#1e2022]">
+                  {fullName} ({phone})
+                </span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-[#e9ecef]">
+                <span className="text-[#6c757d]">Lịch lưu trú:</span>
+                <span className="font-semibold text-[#1e2022]">
+                  {formatDisplayDate(checkIn)} → {formatDisplayDate(checkOut)} ({nights} đêm)
+                </span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-[#e9ecef]">
+                <span className="text-[#6c757d]">Phương thức thanh toán:</span>
+                <span className="font-semibold text-[#c99a2c]">
+                  {paymentMethod === "wise"
+                    ? `Wise Transfer (${selectedCurrency})`
+                    : "Zelle (USD Transfer)"}
+                </span>
+              </div>
+              <div className="flex justify-between py-1">
+                <span className="text-[#6c757d]">Tổng chi phí:</span>
+                <span className="font-bold text-[#c99a2c] text-sm">
+                  {formatPrice(totalPrice)}
+                </span>
+              </div>
+            </div>
+
+            <div className="p-4 bg-emerald-50/60 border border-emerald-200 rounded-xl text-left font-sans text-xs text-[#2b593f] mb-8 leading-relaxed">
+              <p className="font-bold mb-1">ℹ️ Hướng dẫn nhận phòng:</p>
+              <p>• Giờ nhận phòng: từ 14:00 (Khách đến sau 22:00 vui lòng thông báo trước)</p>
+              <p>• Khi đến sảnh 100 Cô Giang, Q1, vui lòng gọi hotline lễ tân: <strong>(+84) 91 771 9966</strong></p>
+            </div>
+
+            <div className="flex justify-center gap-4">
+              <Link
+                href="/"
+                className="bg-[#c99a2c] text-white px-8 py-3 rounded-xl font-sans text-xs uppercase tracking-wider font-bold hover:bg-[#a77b1b] transition-all"
+              >
+                Về trang chủ
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {/* ── STEPS 1, 2, 3 LAYOUT ────────────────────────────────────────── */}
+        {currentStep < 4 && (
+          <div className="space-y-6">
+            {/* ── Search Bar: 1. Thông tin lưu trú ─────────────────────────── */}
+            <div className="bg-white rounded-2xl border border-[#e9ecef] p-4 sm:p-5 shadow-xs">
+              <div className="flex items-center gap-2 mb-3">
+                <span className="w-2 h-2 rounded-full bg-[#c99a2c]" />
+                <h3 className="font-sans text-xs font-bold uppercase tracking-wider text-[#1e2022]">
+                  1. Thông tin lưu trú
+                </h3>
+              </div>
+
+              <form onSubmit={handleSearchSubmit}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.2fr_1.2fr_0.8fr_0.8fr_auto] gap-3 items-end">
+                  <DatePicker
+                    label="Ngày nhận *"
+                    id="booking-page-checkin"
+                    value={checkIn}
+                    onChange={(v) => {
+                      setCheckIn(v);
+                      if (checkOut && checkOut <= v) setCheckOut("");
+                    }}
+                    placeholder="DD Mon YYYY"
+                  />
+
+                  <DatePicker
+                    label="Ngày trả *"
+                    id="booking-page-checkout"
+                    value={checkOut}
+                    minDate={minCheckOutDate}
+                    onChange={setCheckOut}
+                    placeholder="DD Mon YYYY"
+                  />
+
+                  {/* Adults Counter */}
+                  <div className="flex flex-col gap-1">
+                    <span className="text-[10px] font-sans font-medium tracking-[0.12em] uppercase text-[#6c757d]">
+                      Người lớn
+                    </span>
+                    <div className="flex items-center justify-between border border-[#e9ecef] rounded-lg px-2 py-1.5 bg-[#f8f9fa] h-[42px]">
+                      <button
+                        type="button"
+                        onClick={() => setAdults((v) => Math.max(1, v - 1))}
+                        className="w-7 h-7 rounded flex items-center justify-center text-sm font-bold text-[#495057] hover:bg-[#e9ecef] cursor-pointer"
+                      >
+                        −
+                      </button>
+                      <span className="font-sans font-semibold text-xs text-[#1e2022]">{adults}</span>
+                      <button
+                        type="button"
+                        onClick={() => setAdults((v) => v + 1)}
+                        className="w-7 h-7 rounded flex items-center justify-center text-sm font-bold text-[#495057] hover:bg-[#e9ecef] cursor-pointer"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Children Counter */}
+                  <div className="flex flex-col gap-1">
+                    <span className="text-[10px] font-sans font-medium tracking-[0.12em] uppercase text-[#6c757d]">
+                      Trẻ em
+                    </span>
+                    <div className="flex items-center justify-between border border-[#e9ecef] rounded-lg px-2 py-1.5 bg-[#f8f9fa] h-[42px]">
+                      <button
+                        type="button"
+                        onClick={() => setChildren((v) => Math.max(0, v - 1))}
+                        className="w-7 h-7 rounded flex items-center justify-center text-sm font-bold text-[#495057] hover:bg-[#e9ecef] cursor-pointer"
+                      >
+                        −
+                      </button>
+                      <span className="font-sans font-semibold text-xs text-[#1e2022]">{children}</span>
+                      <button
+                        type="button"
+                        onClick={() => setChildren((v) => v + 1)}
+                        className="w-7 h-7 rounded flex items-center justify-center text-sm font-bold text-[#495057] hover:bg-[#e9ecef] cursor-pointer"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Search Button */}
+                  <button
+                    type="submit"
+                    className="
+                      h-[42px] px-6 rounded-lg bg-[#c99a2c] text-white
+                      font-sans font-bold text-xs uppercase tracking-wider
+                      hover:bg-[#a77b1b] transition-all cursor-pointer shadow-sm
+                    "
+                  >
+                    Kiểm tra phòng
+                  </button>
+                </div>
+              </form>
+
+              {searchError && (
+                <p className="font-sans text-xs text-red-600 mt-2.5">{searchError}</p>
+              )}
+            </div>
+
+            {/* Helper Notice banner */}
+            <div className="px-4 py-2.5 bg-blue-50/70 border border-blue-200 rounded-xl text-blue-800 font-sans text-xs flex items-center gap-2">
+              <span>💡</span>
+              <span>Bạn có thể chọn số lượng phòng phù hợp bằng nút <strong>+</strong> và <strong>−</strong> bên dưới mỗi căn hộ.</span>
+            </div>
+
+            {/* ── MAIN 3-COLUMN CONTENT GRID ──────────────────────────────── */}
+            <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 items-start">
+              {/* ── CỘT GIỮA / MAIN COLUMN: CÁC LOẠI PHÒNG (STEP 1) HOẶC FORM (STEP 2, 3) ── */}
+              <div className="space-y-6">
+                {/* ── STEP 1: ROOM LIST CARDS (Clone The Bok) ── */}
+                {currentStep === 1 && (
+                  <div>
+                    {isLoading ? (
+                      <div className="py-20 flex flex-col items-center justify-center gap-3 text-center bg-white rounded-2xl border border-[#e9ecef]">
+                        <div className="w-10 h-10 border-2 border-[#c99a2c] border-t-transparent rounded-full animate-spin" />
+                        <p className="font-sans text-xs text-[#6c757d]">Đang kiểm tra phòng trống...</p>
+                      </div>
+                    ) : rooms.length === 0 ? (
+                      <div className="py-16 text-center bg-white rounded-2xl border border-[#e9ecef] p-6">
+                        <p className="font-sans text-sm text-[#6c757d] mb-4">
+                          Hiện không còn phòng trống cho lịch lưu trú đã chọn. Quý khách vui lòng chọn ngày khác hoặc liên hệ hotline.
+                        </p>
+                        <a
+                          href="tel:+84917719966"
+                          className="inline-block border border-[#c99a2c] text-[#c99a2c] px-6 py-2.5 rounded-xl font-sans text-xs uppercase font-bold"
+                        >
+                          Gọi Hotline: (+84) 91 771 9966
+                        </a>
+                      </div>
+                    ) : (
+                      <div className="space-y-6">
+                        {rooms.map((room) => {
+                          const metaKey = room.meta?.key || "studio";
+                          const extra = ROOM_EXTRAS[metaKey] || ROOM_EXTRAS.studio;
+                          const ratePlan = room.rate_plans?.[0];
+                          const totalPriceEstimate = ratePlan?.estimated_total_price || 0;
+                          const isSoldOut = room.quantity <= 0;
+                          const currentQty = selectedQuantities[room.id] || 0;
+
+                          return (
+                            <div
+                              key={room.id}
+                              className="bg-white rounded-2xl border border-[#e9ecef] shadow-xs overflow-hidden transition-all duration-300 hover:border-[#c99a2c]/50"
+                            >
+                              <div className="grid grid-cols-1 md:grid-cols-[240px_1fr] items-stretch">
+                                {/* ── Cột trái thẻ phòng: Ảnh & Tiện ích ── */}
+                                <div className="p-4 sm:p-5 border-b md:border-b-0 md:border-r border-[#f1f3f5] flex flex-col justify-between bg-[#fbfbfc]">
+                                  <div>
+                                    <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-black/10 mb-3 group cursor-pointer"
+                                      onClick={() => setPreviewRoom(room)}
+                                    >
+                                      <Image
+                                        src={room.meta?.image || "/images/type_1.jpg"}
+                                        alt={room.title}
+                                        fill
+                                        className="object-cover group-hover:scale-105 transition-transform duration-300"
+                                        sizes="(max-width: 768px) 100vw, 240px"
+                                      />
+                                      <div className="absolute bottom-2 right-2 bg-black/70 backdrop-blur-xs text-white text-[10px] px-2 py-0.5 rounded-md flex items-center gap-1 font-sans">
+                                        <span>📷</span>
+                                        <span>{room.meta?.gallery?.length || 3}</span>
+                                      </div>
+                                    </div>
+
+                                    {/* Specs pills */}
+                                    <div className="space-y-1.5 font-sans text-xs text-[#495057] mb-3">
+                                      <p className="flex items-center gap-1.5 font-medium">
+                                        <span>🛏️</span>
+                                        <span>{extra.bed}</span>
+                                        <span>•</span>
+                                        <span>{extra.size}</span>
+                                      </p>
+                                      <p className="flex items-center gap-1.5 text-[11px] text-[#6c757d]">
+                                        <span>👥</span>
+                                        <span>Tối đa {room.meta?.maxOccupancy || room.occ_adults} khách</span>
+                                      </p>
+                                    </div>
+
+                                    {/* Quick Amenities Checklist */}
+                                    <div className="border-t border-[#e9ecef] pt-2.5">
+                                      <span className="font-sans text-[10px] uppercase font-bold tracking-wider text-[#6c757d] block mb-1.5">
+                                        Tiện ích nổi bật
+                                      </span>
+                                      <ul className="space-y-1 text-[11px] font-sans text-[#495057]">
+                                        {extra.amenities.slice(0, 4).map((am, i) => (
+                                          <li key={i} className="flex items-center gap-1.5">
+                                            <span className="text-emerald-600 font-bold">✓</span>
+                                            <span>{am}</span>
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    </div>
+                                  </div>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => setPreviewRoom(room)}
+                                    className="mt-4 w-full py-1.5 rounded-lg border border-[#dee2e6] bg-white text-[#495057] hover:border-[#c99a2c] hover:text-[#c99a2c] text-xs font-sans font-medium transition-colors cursor-pointer text-center"
+                                  >
+                                    Xem thêm thông tin
+                                  </button>
+                                </div>
+
+                                {/* ── Cột giữa thẻ phòng: Tiêu đề & Bảng Gói Giá (The Bok clone) ── */}
+                                <div className="p-4 sm:p-5 flex flex-col justify-between">
+                                  <div>
+                                    {/* Room Title & Status Header */}
+                                    <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1.5">
+                                      <h3 className="font-serif text-lg sm:text-xl font-bold text-[#1e2022]">
+                                        {locale === "vi"
+                                          ? room.meta?.nameVi || room.title
+                                          : locale === "zh"
+                                          ? room.meta?.nameZh || room.title
+                                          : room.meta?.nameEn || room.title}
+                                      </h3>
+
+                                      {isSoldOut ? (
+                                        <span className="px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 text-[11px] font-sans font-bold">
+                                          Hết phòng
+                                        </span>
+                                      ) : (
+                                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-sans font-bold">
+                                          Phòng còn trống: {room.quantity}
+                                        </span>
+                                      )}
+                                    </div>
+
+                                    {/* Direct Booking Badge */}
+                                    <div className="flex items-center gap-1.5 text-xs text-[#c99a2c] font-semibold mb-2">
+                                      <span>🏷️</span>
+                                      <span>Giá tốt nhất khi đặt trực tiếp</span>
+                                    </div>
+
+                                    {/* Short description */}
+                                    <p className="font-sans text-xs text-[#6c757d] leading-relaxed mb-4">
+                                      {locale === "vi"
+                                        ? extra.descriptionVi
+                                        : locale === "zh"
+                                        ? extra.descriptionZh
+                                        : extra.descriptionEn}
+                                    </p>
+
+                                    {/* ── BẢNG GÓI GIÁ THE BOK STYLE ── */}
+                                    <div className="border border-[#e9ecef] rounded-xl overflow-hidden mb-3">
+                                      <div className="grid grid-cols-[1fr_auto_auto] sm:grid-cols-[1.5fr_1.2fr_1fr] bg-[#1e2022] text-white px-3 py-2 text-[11px] font-sans font-semibold">
+                                        <span>Gói giá</span>
+                                        <span className="text-right sm:text-left">Tổng tạm tính</span>
+                                        <span className="text-right">Chọn số phòng</span>
+                                      </div>
+
+                                      {/* Rate row */}
+                                      <div className="grid grid-cols-[1fr_auto_auto] sm:grid-cols-[1.5fr_1.2fr_1fr] items-center p-3 gap-2 bg-white hover:bg-[#fdfaf3] transition-colors">
+                                        <div>
+                                          <span className="font-sans text-xs font-bold text-[#1e2022] block">
+                                            Chỉ phòng
+                                          </span>
+                                          <span className="text-[10px] text-emerald-600 block">
+                                            Ưu đãi trực tiếp
+                                          </span>
+                                        </div>
+
+                                        <div className="text-right sm:text-left">
+                                          <span className="font-serif text-sm sm:text-base font-bold text-[#c99a2c] block">
+                                            {formatPrice(totalPriceEstimate)}
+                                          </span>
+                                          <span className="text-[10px] text-[#6c757d] block">
+                                            {nights} Số đêm · 1 phòng
+                                          </span>
+                                        </div>
+
+                                        {/* + / - Quantity Selector */}
+                                        <div className="flex items-center justify-end">
+                                          {isSoldOut ? (
+                                            <span className="text-xs text-[#adb5bd] italic">Không khả dụng</span>
+                                          ) : (
+                                            <div className="flex items-center gap-1.5 border border-[#dee2e6] rounded-lg p-1 bg-white">
+                                              <button
+                                                type="button"
+                                                disabled={currentQty <= 0}
+                                                onClick={() => handleQuantityChange(room.id, room.quantity, -1)}
+                                                className="w-7 h-7 rounded bg-[#f8f9fa] hover:bg-[#e9ecef] disabled:opacity-40 flex items-center justify-center font-bold text-xs text-[#1e2022] cursor-pointer"
+                                              >
+                                                −
+                                              </button>
+                                              <span className="w-6 text-center font-mono font-bold text-xs text-[#1e2022]">
+                                                {currentQty}
+                                              </span>
+                                              <button
+                                                type="button"
+                                                disabled={currentQty >= room.quantity}
+                                                onClick={() => handleQuantityChange(room.id, room.quantity, 1)}
+                                                className="w-7 h-7 rounded bg-[#f8f9fa] hover:bg-[#e9ecef] disabled:opacity-40 flex items-center justify-center font-bold text-xs text-[#1e2022] cursor-pointer"
+                                              >
+                                                +
+                                              </button>
+                                            </div>
+                                          )}
+                                        </div>
+                                      </div>
+                                    </div>
+
+                                    {/* Policy bullet points */}
+                                    <div className="space-y-1 font-sans text-[11px] text-[#6c757d]">
+                                      <p className="flex items-center gap-1.5">
+                                        <span className="text-emerald-600">✓</span>
+                                        <span>Giá bao gồm tất cả các loại thuế và phí</span>
+                                      </p>
+                                      <p className="flex items-center gap-1.5">
+                                        <span>•</span>
+                                        <span>Không hoàn trả phí khi hủy phòng</span>
+                                      </p>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* ── STEP 2: THÔNG TIN KHÁCH (GUEST FORM) ── */}
+                {currentStep === 2 && (
+                  <div className="bg-white rounded-2xl border border-[#e9ecef] p-5 sm:p-7 shadow-xs space-y-5">
+                    <div className="border-b border-[#e9ecef] pb-3">
+                      <span className="font-sans text-[10px] tracking-[0.2em] uppercase text-[#c99a2c] font-bold block mb-1">
+                        BƯỚC 2 / 3
+                      </span>
+                      <h2 className="font-serif text-2xl font-bold text-[#1e2022]">
+                        Thông tin khách hàng
+                      </h2>
+                      <p className="font-sans text-xs text-[#6c757d]">
+                        Vui lòng nhập thông tin để khách sạn liên hệ xác nhận và chuẩn bị đón tiếp.
+                      </p>
+                    </div>
+
+                    {formError && (
+                      <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs font-sans rounded-xl">
+                        {formError}
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block font-sans text-xs text-[#6c757d] mb-1.5 font-medium">
+                          Họ và tên *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={fullName}
+                          onChange={(e) => setFullName(e.target.value)}
+                          placeholder="Nguyễn Văn A"
+                          className="w-full bg-[#f8f9fa] border border-[#e9ecef] rounded-xl text-[#1e2022] px-3.5 py-2.5 font-sans text-sm focus:border-[#c99a2c] focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block font-sans text-xs text-[#6c757d] mb-1.5 font-medium">
+                          Số điện thoại *
+                        </label>
+                        <input
+                          type="tel"
+                          required
+                          value={phone}
+                          onChange={(e) => setPhone(e.target.value)}
+                          placeholder="0912 345 678"
+                          className="w-full bg-[#f8f9fa] border border-[#e9ecef] rounded-xl text-[#1e2022] px-3.5 py-2.5 font-sans text-sm focus:border-[#c99a2c] focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block font-sans text-xs text-[#6c757d] mb-1.5 font-medium">
+                        Email liên hệ (tuỳ chọn)
+                      </label>
+                      <input
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="email@example.com"
+                        className="w-full bg-[#f8f9fa] border border-[#e9ecef] rounded-xl text-[#1e2022] px-3.5 py-2.5 font-sans text-sm focus:border-[#c99a2c] focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-sans text-xs text-[#6c757d] mb-1.5 font-medium">
+                        Yêu cầu đặc biệt
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={notes}
+                        onChange={(e) => setNotes(e.target.value)}
+                        placeholder="Giờ dự kiến đến, yêu cầu chuẩn bị thêm giường hoặc đón tiếp..."
+                        className="w-full bg-[#f8f9fa] border border-[#e9ecef] rounded-xl text-[#1e2022] px-3.5 py-2.5 font-sans text-sm focus:border-[#c99a2c] focus:outline-none resize-none"
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between pt-4 border-t border-[#e9ecef]">
+                      <button
+                        type="button"
+                        onClick={() => setCurrentStep(1)}
+                        className="text-xs font-sans text-[#6c757d] hover:text-[#1e2022] font-semibold cursor-pointer"
+                      >
+                        ← Quay lại chọn phòng
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!fullName.trim()) {
+                            setFormError("Vui lòng nhập họ và tên.");
+                            return;
+                          }
+                          if (!phone.trim()) {
+                            setFormError("Vui lòng nhập số điện thoại.");
+                            return;
+                          }
+                          setFormError("");
+                          setCurrentStep(3);
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                        className="bg-[#c99a2c] text-white px-8 py-3 rounded-xl font-sans text-xs uppercase tracking-wider font-bold hover:bg-[#a77b1b] transition-all cursor-pointer shadow-sm"
+                      >
+                        Tiếp tục đến thanh toán →
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* ── STEP 3: THANH TOÁN (PAYMENT ACCORDIONS) ── */}
+                {currentStep === 3 && (
+                  <div className="bg-white rounded-2xl border border-[#e9ecef] p-5 sm:p-7 shadow-xs space-y-6">
+                    <div className="border-b border-[#e9ecef] pb-3">
+                      <span className="font-sans text-[10px] tracking-[0.2em] uppercase text-[#c99a2c] font-bold block mb-1">
+                        BƯỚC 3 / 3
+                      </span>
+                      <h2 className="font-serif text-2xl font-bold text-[#1e2022]">
+                        Phương thức thanh toán
+                      </h2>
+                      <p className="font-sans text-xs text-[#6c757d]">
+                        Chọn phương thức chuyển khoản thuận tiện để giữ phòng.
+                      </p>
+                    </div>
+
+                    {formError && (
+                      <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs font-sans rounded-xl">
+                        {formError}
+                      </div>
+                    )}
+
+                    {/* ── ACCORDION 1: WISE TRANSFER ── */}
+                    <div
+                      ref={wiseRef}
+                      className={`
+                        rounded-xl border transition-all duration-300 overflow-hidden
+                        ${paymentMethod === "wise"
+                          ? "border-[#c99a2c] shadow-[0_2px_12px_rgba(201,154,44,0.12)]"
+                          : "border-[#e9ecef] bg-white hover:border-[#c99a2c]/40"
+                        }
+                      `}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => handleSelectPayment("wise")}
+                        className={`
+                          w-full px-4 py-3.5 flex items-center justify-between text-left transition-all duration-200 cursor-pointer
+                          ${paymentMethod === "wise"
+                            ? "bg-gradient-to-r from-[#fdfaf3] to-[#f8f4e8] border-b border-[#e9ecef]"
+                            : "bg-white hover:bg-[#fdfaf3]"
+                          }
+                        `}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="w-8 h-8 rounded-lg bg-[#9fe870]/20 flex items-center justify-center text-lg shrink-0">
+                            🌐
+                          </span>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="font-sans text-sm font-bold text-[#1e2022]">
+                                Wise Transfer
+                              </span>
+                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#c99a2c]/10 text-[#c99a2c] font-semibold">
+                                Quốc tế
+                              </span>
+                            </div>
+                            <p className="font-sans text-[11px] text-[#6c757d] truncate">
+                              Chuyển khoản quốc tế — SGD, GBP, CAD, EUR, PHP, NZD
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0 ml-2">
+                          <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className={`text-[#6c757d] transition-transform duration-200 ${paymentMethod === "wise" ? "rotate-180 text-[#c99a2c]" : ""}`}
+                          >
+                            <path d="M6 9l6 6 6-6" />
+                          </svg>
+                        </div>
+                      </button>
+
+                      {paymentMethod === "wise" && (
+                        <div className="p-4 bg-white space-y-3">
+                          <div className="flex items-baseline justify-between border-b border-[#f1f3f5] pb-2">
+                            <div>
+                              <h4 className="font-sans text-sm font-bold text-[#1e2022]">Bank Transfer</h4>
+                              <p className="font-sans text-[11px] text-[#6c757d]">
+                                Select your currency to view local bank details.
+                              </p>
+                            </div>
+                            <span className="px-2 py-0.5 rounded-full bg-[#c99a2c]/10 text-[#c99a2c] text-[11px] font-bold">
+                              {currentWiseInfo.method}
+                            </span>
+                          </div>
+
+                          {/* Currency Grid */}
+                          <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                            {WISE_CURRENCIES.map((c) => (
+                              <button
+                                key={c.code}
+                                type="button"
+                                onClick={() => setSelectedCurrency(c.code)}
+                                className={`
+                                  flex flex-col items-center gap-1 py-1.5 px-1 rounded-lg border transition-all duration-200 cursor-pointer
+                                  ${selectedCurrency === c.code
+                                    ? "border-[#c99a2c] bg-gradient-to-b from-[#fdf8ed] to-[#f5ecd4] shadow-xs"
+                                    : "border-[#e9ecef] bg-[#f8f9fa] hover:border-[#c99a2c]/40 hover:bg-[#fdfaf3]"
+                                  }
+                                `}
+                              >
+                                <CurrencyFlag code={c.code} />
+                                <span className={`font-sans text-xs font-semibold ${selectedCurrency === c.code ? "text-[#c99a2c]" : "text-[#1e2022]"}`}>
+                                  {c.code}
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+
+                          {/* QR + Details */}
+                          <div className="grid grid-cols-1 sm:grid-cols-[110px_1fr] gap-3 items-start pt-1">
+                            <div className="flex sm:flex-col items-center gap-2.5 p-2 rounded-lg border border-[#e9ecef] bg-[#f8f9fa] shrink-0">
+                              <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-md bg-white p-1 border border-[#e9ecef]">
+                                <Image
+                                  src="/images/wise-qr.png"
+                                  alt="Wise QR Code"
+                                  fill
+                                  className="object-contain p-0.5"
+                                  sizes="96px"
+                                />
+                              </div>
+                              <span className="font-sans text-[10px] text-[#6c757d] uppercase tracking-wider block font-semibold text-center">
+                                Quét mã Wise
+                              </span>
+                            </div>
+
+                            <div className="space-y-2 font-sans text-xs">
+                              <div className="flex items-center justify-between py-1 border-b border-[#f1f3f5]">
+                                <span className="text-[#6c757d] text-[11px]">Account Holder:</span>
+                                <div className="flex items-center gap-1.5">
+                                  <span className="font-semibold text-[#1e2022]">Ngan Thi Thu Vu</span>
+                                  <CopyIconButton valueToCopy="Ngan Thi Thu Vu" />
+                                </div>
+                              </div>
+
+                              <div className="flex items-center justify-between py-1 border-b border-[#f1f3f5]">
+                                <span className="text-[#6c757d] text-[11px]">Bank Name:</span>
+                                <div className="flex items-center gap-1.5">
+                                  <span className="font-semibold text-[#1e2022] truncate max-w-[170px] sm:max-w-none">
+                                    {currentWiseInfo.bank}
+                                  </span>
+                                  <CopyIconButton valueToCopy={currentWiseInfo.bank} />
+                                </div>
+                              </div>
+
+                              <div className="bg-[#f8f9fa] rounded-lg p-2.5 border border-[#e9ecef] flex items-center justify-between gap-2">
+                                <div>
+                                  <span className="block text-[10px] text-[#6c757d] uppercase tracking-wider">
+                                    Account Number
+                                  </span>
+                                  <span className="font-mono text-base font-bold text-[#1e2022] tracking-wide">
+                                    {currentWiseInfo.accountNumber}
+                                  </span>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    try {
+                                      await navigator.clipboard.writeText(currentWiseInfo.accountNumber);
+                                    } catch {}
+                                  }}
+                                  className="flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#dee2e6] bg-white hover:border-[#c99a2c] hover:text-[#c99a2c] text-xs font-sans font-medium text-[#495057] cursor-pointer"
+                                >
+                                  Copy
+                                </button>
+                              </div>
+
+                              {/* 4th row (Spacer for NZD to keep layout rigid) */}
+                              {currentWiseInfo.codeLabel ? (
+                                <div className="flex items-center justify-between py-1 border-b border-[#f1f3f5]">
+                                  <span className="text-[#6c757d] text-[11px]">{currentWiseInfo.codeLabel}:</span>
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="font-semibold text-[#1e2022]">{currentWiseInfo.codeValue}</span>
+                                    <CopyIconButton
+                                      valueToCopy={
+                                        currentWiseInfo.code === "CAD"
+                                          ? "705-00001"
+                                          : currentWiseInfo.codeValue
+                                      }
+                                    />
+                                  </div>
+                                </div>
+                              ) : (
+                                <div className="flex items-center justify-between py-1 border-b border-transparent invisible select-none" aria-hidden="true">
+                                  <span className="text-[#6c757d] text-[11px]">Routing:</span>
+                                  <span className="font-semibold text-xs">—</span>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* ── ACCORDION 2: ZELLE (USD) ── */}
+                    <div
+                      ref={zelleRef}
+                      className={`
+                        rounded-xl border transition-all duration-300 overflow-hidden
+                        ${paymentMethod === "zelle"
+                          ? "border-[#c99a2c] shadow-[0_2px_12px_rgba(201,154,44,0.12)]"
+                          : "border-[#e9ecef] bg-white hover:border-[#c99a2c]/40"
+                        }
+                      `}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => handleSelectPayment("zelle")}
+                        className={`
+                          w-full px-4 py-3.5 flex items-center justify-between text-left transition-all duration-200 cursor-pointer
+                          ${paymentMethod === "zelle"
+                            ? "bg-gradient-to-r from-[#fdfaf3] to-[#f8f4e8] border-b border-[#e9ecef]"
+                            : "bg-white hover:bg-[#fdfaf3]"
+                          }
+                        `}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="w-8 h-8 rounded-lg bg-[#6d1ed4]/10 flex items-center justify-center text-lg shrink-0">
+                            ⚡
+                          </span>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="font-sans text-sm font-bold text-[#1e2022]">Zelle (USD)</span>
+                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#6d1ed4]/10 text-[#6d1ed4] font-semibold">
+                                US Direct
+                              </span>
+                            </div>
+                            <p className="font-sans text-[11px] text-[#6c757d] truncate">
+                              Dành cho khách hàng có tài khoản ngân hàng tại Mỹ
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0 ml-2">
+                          <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className={`text-[#6c757d] transition-transform duration-200 ${paymentMethod === "zelle" ? "rotate-180 text-[#c99a2c]" : ""}`}
+                          >
+                            <path d="M6 9l6 6 6-6" />
+                          </svg>
+                        </div>
+                      </button>
+
+                      {paymentMethod === "zelle" && (
+                        <div className="p-4 bg-white space-y-3">
+                          <div className="flex items-baseline justify-between border-b border-[#f1f3f5] pb-2">
+                            <div>
+                              <h4 className="font-sans text-sm font-bold text-[#1e2022]">Zelle — USD Transfer</h4>
+                              <p className="font-sans text-[11px] text-[#6c757d]">
+                                Dành cho khách hàng có tài khoản ngân hàng tại Mỹ
+                              </p>
+                            </div>
+                            <span className="px-2 py-0.5 rounded-full bg-[#c99a2c]/10 text-[#c99a2c] text-[11px] font-bold">
+                              US Direct
+                            </span>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-[110px_1fr] gap-3 items-start pt-1">
+                            <div className="flex sm:flex-col items-center gap-2.5 p-2 rounded-lg border border-[#e9ecef] bg-[#f8f9fa] shrink-0">
+                              <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-md bg-white p-1 border border-[#e9ecef]">
+                                <Image
+                                  src="/images/zelle-qr.png"
+                                  alt="Zelle QR Code"
+                                  fill
+                                  className="object-contain p-0.5"
+                                  sizes="96px"
+                                />
+                              </div>
+                              <span className="font-sans text-[10px] text-[#6c757d] uppercase tracking-wider block font-semibold text-center">
+                                Quét mã Zelle
+                              </span>
+                            </div>
+
+                            <div className="space-y-2 font-sans text-xs">
+                              <div className="flex items-center justify-between py-1 border-b border-[#f1f3f5]">
+                                <span className="text-[#6c757d] text-[11px]">Zelle Phone Number:</span>
+                                <div className="flex items-center gap-1.5">
+                                  <span className="font-semibold text-[#1e2022]">656-214-1655</span>
+                                  <CopyIconButton valueToCopy="6562141655" />
+                                </div>
+                              </div>
+
+                              <div className="flex items-center justify-between py-1 border-b border-[#f1f3f5]">
+                                <span className="text-[#6c757d] text-[11px]">Recipient:</span>
+                                <div className="flex items-center gap-1.5">
+                                  <span className="font-semibold text-[#1e2022]">Ngan Vu</span>
+                                  <CopyIconButton valueToCopy="Ngan Vu" />
+                                </div>
+                              </div>
+
+                              <p className="text-[11px] text-[#6c757d] italic pt-1">
+                                * Sau khi gửi yêu cầu, quý khách vui lòng chuyển khoản qua Zelle với nội dung: <strong>[Tên của bạn] - [Số điện thoại]</strong>
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-between pt-4 border-t border-[#e9ecef]">
+                      <button
+                        type="button"
+                        onClick={() => setCurrentStep(2)}
+                        className="text-xs font-sans text-[#6c757d] hover:text-[#1e2022] font-semibold cursor-pointer"
+                      >
+                        ← Quay lại thông tin khách
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={isSubmitting}
+                        onClick={handleSubmitBooking}
+                        className="
+                          bg-[#c99a2c] text-white px-8 py-3.5 rounded-xl font-sans text-xs uppercase tracking-wider font-bold
+                          hover:bg-[#a77b1b] transition-all cursor-pointer shadow-md disabled:opacity-50
+                        "
+                      >
+                        {isSubmitting ? "Đang xử lý..." : "Xác nhận đặt phòng ✓"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* ── CỘT PHẢI: TÓM TẮT ĐẶT PHÒNG (STICKY SIDEBAR) ─────────────── */}
+              <div className="hidden lg:block sticky top-36">
+                <div className="bg-white rounded-2xl border border-[#e9ecef] p-5 shadow-xs space-y-4">
+                  <h3 className="font-serif text-lg font-bold text-[#1e2022] border-b border-[#e9ecef] pb-3">
+                    Tóm tắt đặt phòng
+                  </h3>
+
+                  {/* Dates & times */}
+                  <div className="space-y-1 font-sans text-xs">
+                    <div className="flex items-center justify-between font-bold text-[#1e2022]">
+                      <span>{formatDisplayDate(checkIn)}</span>
+                      <span>–</span>
+                      <span>{formatDisplayDate(checkOut)}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-[#6c757d] text-[11px]">
+                      <span>từ 14:00</span>
+                      <span>cho đến 12:00</span>
+                    </div>
+                  </div>
+
+                  {/* Stay details badge */}
+                  <div className="p-2.5 bg-[#f8f9fa] rounded-xl border border-[#e9ecef] flex items-center justify-between text-xs font-sans text-[#495057]">
+                    <span>{nights} Số đêm</span>
+                    <span>•</span>
+                    <span>{totalRoomsCount} Phòng</span>
+                    <span>•</span>
+                    <span>{adults} Người lớn</span>
+                  </div>
+
+                  {/* Selected rooms breakdown */}
+                  <div className="space-y-2 border-t border-[#f1f3f5] pt-3">
+                    <span className="font-sans text-[11px] font-bold uppercase tracking-wider text-[#6c757d] block">
+                      Thông tin phòng
+                    </span>
+
+                    {selectedItems.length === 0 ? (
+                      <p className="font-sans text-xs text-[#adb5bd] italic">Chưa chọn phòng nào</p>
+                    ) : (
+                      <div className="space-y-2">
+                        {selectedItems.map(({ room, qty, subtotal }) => (
+                          <div
+                            key={room.id}
+                            className="flex items-center justify-between text-xs font-sans py-1 border-b border-[#f8f9fa]"
+                          >
+                            <div>
+                              <span className="font-semibold text-[#1e2022] block">
+                                {locale === "vi" ? room.meta?.nameVi : room.title}
+                              </span>
+                              <span className="text-[11px] text-[#6c757d]">Số lượng: {qty} phòng</span>
+                            </div>
+                            <span className="font-semibold text-[#c99a2c]">
+                              {formatPrice(subtotal)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Total summary */}
+                  <div className="border-t border-[#e9ecef] pt-3">
+                    <span className="font-sans text-xs text-[#6c757d] block mb-0.5">Tổng tạm tính</span>
+                    <span className="font-serif text-2xl font-bold text-[#c99a2c] block">
+                      {formatPrice(totalPrice)}
+                    </span>
+                    <span className="font-sans text-[10px] text-[#adb5bd] block mt-0.5">
+                      Giá bao gồm tất cả các loại thuế và phí
+                    </span>
+                  </div>
+
+                  {/* Continue Button */}
+                  {currentStep === 1 && (
+                    <button
+                      type="button"
+                      disabled={totalRoomsCount === 0}
+                      onClick={() => {
+                        setCurrentStep(2);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      className="
+                        w-full py-3.5 rounded-xl font-sans text-xs uppercase tracking-wider font-bold
+                        bg-[#c99a2c] text-white hover:bg-[#a77b1b] transition-all cursor-pointer shadow-md
+                        disabled:bg-[#dee2e6] disabled:text-[#adb5bd] disabled:cursor-not-allowed disabled:shadow-none
+                      "
+                    >
+                      TIẾP TỤC →
+                    </button>
+                  )}
+
+                  {currentStep === 2 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!fullName.trim() || !phone.trim()) {
+                          setFormError("Vui lòng điền họ tên và số điện thoại.");
+                          return;
+                        }
+                        setFormError("");
+                        setCurrentStep(3);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      className="
+                        w-full py-3.5 rounded-xl font-sans text-xs uppercase tracking-wider font-bold
+                        bg-[#c99a2c] text-white hover:bg-[#a77b1b] transition-all cursor-pointer shadow-md
+                      "
+                    >
+                      ĐẾN THANH TOÁN →
+                    </button>
+                  )}
+
+                  {currentStep === 3 && (
+                    <button
+                      type="button"
+                      disabled={isSubmitting}
+                      onClick={handleSubmitBooking}
+                      className="
+                        w-full py-3.5 rounded-xl font-sans text-xs uppercase tracking-wider font-bold
+                        bg-[#c99a2c] text-white hover:bg-[#a77b1b] transition-all cursor-pointer shadow-md disabled:opacity-50
+                      "
+                    >
+                      {isSubmitting ? "Đang xử lý..." : "XÁC NHẬN ĐẶT PHÒNG ✓"}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* ── MOBILE STICKY BOTTOM BAR (Fits mobile screen per instruction) ── */}
+      {currentStep < 4 && (
+        <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#e9ecef] px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.1)]">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <button
+                type="button"
+                onClick={() => setMobileSummaryOpen((v) => !v)}
+                className="flex items-center gap-1.5 text-left font-sans cursor-pointer"
+              >
+                <div>
+                  <span className="font-serif text-base sm:text-lg font-bold text-[#c99a2c] block leading-tight">
+                    {formatPrice(totalPrice)}
+                  </span>
+                  <span className="text-[10px] text-[#6c757d] block">
+                    {totalRoomsCount} phòng • {nights} đêm ▲
+                  </span>
+                </div>
+              </button>
+            </div>
+
+            <div>
+              {currentStep === 1 && (
+                <button
+                  type="button"
+                  disabled={totalRoomsCount === 0}
+                  onClick={() => {
+                    setCurrentStep(2);
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  className="
+                    px-6 py-2.5 rounded-xl bg-[#c99a2c] text-white font-sans text-xs uppercase font-bold
+                    hover:bg-[#a77b1b] transition-all disabled:bg-[#dee2e6] disabled:text-[#adb5bd]
+                  "
+                >
+                  TIẾP TỤC →
+                </button>
+              )}
+
+              {currentStep === 2 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!fullName.trim() || !phone.trim()) {
+                      setFormError("Vui lòng điền họ tên và số điện thoại.");
+                      return;
+                    }
+                    setFormError("");
+                    setCurrentStep(3);
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  className="px-6 py-2.5 rounded-xl bg-[#c99a2c] text-white font-sans text-xs uppercase font-bold hover:bg-[#a77b1b]"
+                >
+                  THANH TOÁN →
+                </button>
+              )}
+
+              {currentStep === 3 && (
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={handleSubmitBooking}
+                  className="px-6 py-2.5 rounded-xl bg-[#c99a2c] text-white font-sans text-xs uppercase font-bold hover:bg-[#a77b1b] disabled:opacity-50"
+                >
+                  {isSubmitting ? "Xử lý..." : "XÁC NHẬN ✓"}
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Mobile expandable drawer summary */}
+          <AnimatePresence>
+            {mobileSummaryOpen && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                className="overflow-hidden border-t border-[#e9ecef] mt-3 pt-3 space-y-2 font-sans text-xs"
+              >
+                <div className="flex justify-between text-[#6c757d]">
+                  <span>Thời gian lưu trú:</span>
+                  <span className="font-semibold text-[#1e2022]">
+                    {formatDisplayDate(checkIn)} → {formatDisplayDate(checkOut)}
+                  </span>
+                </div>
+                {selectedItems.map(({ room, qty, subtotal }) => (
+                  <div key={room.id} className="flex justify-between py-1 border-t border-[#f1f3f5]">
+                    <span>{locale === "vi" ? room.meta?.nameVi : room.title} (x{qty})</span>
+                    <span className="font-semibold text-[#c99a2c]">{formatPrice(subtotal)}</span>
+                  </div>
+                ))}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
+
+      {/* ── ROOM DETAIL MODAL (Gallery & Full Info) ───────────────────────── */}
+      <AnimatePresence>
+        {previewRoom && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setPreviewRoom(null)}
+              className="fixed inset-0 bg-black/70 backdrop-blur-xs"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="relative w-full max-w-2xl bg-white rounded-2xl border border-[#e9ecef] shadow-2xl z-10 overflow-hidden"
+            >
+              <div className="flex items-center justify-between px-6 py-4 border-b border-[#e9ecef]">
+                <h3 className="font-serif text-lg font-bold text-[#1e2022]">
+                  {locale === "vi" ? previewRoom.meta?.nameVi : previewRoom.title}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setPreviewRoom(null)}
+                  className="w-7 h-7 rounded-full bg-[#f8f9fa] flex items-center justify-center text-sm text-[#6c757d] hover:text-[#1e2022] cursor-pointer"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="p-6 max-h-[75vh] overflow-y-auto space-y-4">
+                {/* Gallery */}
+                <div className="grid grid-cols-3 gap-2">
+                  {(previewRoom.meta?.gallery || [previewRoom.meta?.image || "/images/type_1.jpg"]).map(
+                    (src, idx) => (
+                      <div key={idx} className="relative aspect-[4/3] rounded-lg overflow-hidden bg-black/10">
+                        <Image src={src} alt="Room image" fill className="object-cover" />
+                      </div>
+                    )
+                  )}
+                </div>
+
+                <div className="space-y-2 pt-2">
+                  <h4 className="font-sans text-xs font-bold uppercase tracking-wider text-[#1e2022]">
+                    Tiện nghi đầy đủ
+                  </h4>
+                  <ul className="grid grid-cols-2 gap-2 text-xs font-sans text-[#495057]">
+                    {(ROOM_EXTRAS[previewRoom.meta?.key || "studio"]?.amenities || []).map(
+                      (am, i) => (
+                        <li key={i} className="flex items-center gap-1.5">
+                          <span className="text-emerald-600 font-bold">✓</span>
+                          <span>{am}</span>
+                        </li>
+                      )
+                    )}
+                  </ul>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

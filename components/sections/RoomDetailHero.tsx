@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { motion, AnimatePresence } from "framer-motion";
 import AnimateInView from "@/components/ui/AnimateInView";
@@ -181,15 +181,8 @@ export default function RoomDetailHero({
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    window.dispatchEvent(
-                      new CustomEvent("open-booking-modal", {
-                        detail: { preselectedRoomKey: roomKey },
-                      })
-                    );
-                  }}
+                <Link
+                  href={roomKey ? `/booking?preselectedRoomKey=${roomKey}` : "/booking"}
                   className="
                     inline-flex items-center gap-3
                     bg-[var(--color-gold)] text-[var(--color-charcoal)]
@@ -202,7 +195,7 @@ export default function RoomDetailHero({
                 >
                   {tRooms("bookNow")}
                   <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
-                </button>
+                </Link>
               </div>
             </AnimateInView>
           </div>
