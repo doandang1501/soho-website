@@ -51,7 +51,7 @@ const WISE_CURRENCIES = [
   {
     code: "NZD",
     name: "Đô la New Zealand (NZD)",
-    method: "Local Bank Transfer",
+    method: "Local {txt.wiseBankTransfer}",
     bank: "Wise Payments New Zealand Ltd.",
     accountNumber: "04-2021-0438828-89",
   },
@@ -331,9 +331,341 @@ const ALL_COUNTRY_DIAL_CODES: CountryDialCode[] = [
 const removeAccents = (str: string) =>
   str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
+const BOOKING_PAGE_I18N = {
+  vi: {
+    heroTag: "SOHO Residence & Hotel",
+    heroTitle: "Đặt phòng trực tuyến",
+    heroSubtitle: "Chọn ngày lưu trú, xem phòng còn trống và đặt phòng nhanh chóng với giá ưu đãi trực tiếp.",
+    step1: "XÁC NHẬN PHÒNG",
+    step2: "THÔNG TIN KHÁCH",
+    step3: "THANH TOÁN",
+    stayInfo: "1. Thông tin lưu trú",
+    checkInLabel: "Ngày nhận *",
+    checkOutLabel: "Ngày trả *",
+    adultsLabel: "Người lớn",
+    childrenLabel: "Trẻ em",
+    checkBtn: "Kiểm tra phòng",
+    tipBanner: "Bạn có thể chọn số lượng phòng phù hợp bằng nút + và − bên dưới mỗi căn hộ.",
+    loadingRooms: "Đang kiểm tra phòng trống...",
+    noRoomsTitle: "Hiện không còn phòng trống cho lịch lưu trú đã chọn. Quý khách vui lòng chọn ngày khác hoặc liên hệ hotline.",
+    callHotline: "Gọi Hotline: (+84) 91 771 9966",
+    maxGuests: (n: number) => `Tối đa ${n} khách`,
+    availableCount: (n: number) => `Phòng còn trống: ${n}`,
+    soldOut: "Hết phòng",
+    bestRateBadge: "Giá tốt nhất khi đặt trực tiếp",
+    ratePlanHeader: "Gói giá",
+    totalEstHeader: "Tổng tạm tính",
+    selectRoomsHeader: "Chọn số phòng",
+    roomOnly: "Chỉ phòng",
+    directOffer: "Ưu đãi trực tiếp",
+    nightsRoomsSummary: (nights: number) => `${nights} Số đêm · 1 phòng`,
+    unavailable: "Không khả dụng",
+    taxIncluded: "Giá bao gồm tất cả các loại thuế và phí",
+    nonRefundable: "Không hoàn trả phí khi hủy phòng",
+    guestInfoStepTag: "BƯỚC 2 / 3",
+    guestInfoTitle: "Thông tin khách hàng",
+    guestInfoSubtitle: "Vui lòng nhập thông tin để khách sạn liên hệ xác nhận và chuẩn bị đón tiếp.",
+    nameLabel: "Họ và tên *",
+    phoneLabel: "Số điện thoại *",
+    emailLabel: "Email liên hệ *",
+    arrivalLabel: "Thời gian đến dự kiến *",
+    arrivalTip: "Lễ tân sẽ chuẩn bị phòng và đón tiếp quý khách đúng thời gian này.",
+    minsOption: (m: number) => `${m} phút`,
+    backToRooms: "← Quay lại chọn phòng",
+    toPayment: "Tiếp tục đến thanh toán →",
+    errName: "Vui lòng nhập họ và tên.",
+    errPhone: "Vui lòng nhập số điện thoại.",
+    errEmail: "Vui lòng nhập địa chỉ email hợp lệ.",
+    errSelectRoom: "Vui lòng chọn ít nhất 1 phòng.",
+    errPaymentMethod: "Vui lòng chọn phương thức thanh toán (Wise hoặc Zelle).",
+    errGeneral: "Đặt phòng không thành công. Vui lòng thử lại.",
+    errNetwork: "Lỗi kết nối khi gửi thông tin đặt phòng.",
+    paymentStepTag: "BƯỚC 3 / 3",
+    paymentTitle: "Phương thức thanh toán",
+    paymentSubtitle: "Chọn phương thức chuyển khoản thuận tiện để giữ phòng.",
+    wiseBadge: "Quốc tế",
+    wiseDesc: "Chuyển khoản quốc tế — SGD, GBP, CAD, EUR, PHP, NZD",
+    wiseBankTransfer: "Bank Transfer",
+    wiseSelectCurrency: "Select your currency to view local bank details.",
+    scanWiseQR: "Quét mã Wise",
+    accountHolder: "Chủ tài khoản:",
+    bankName: "Ngân hàng:",
+    accountNumber: "Số tài khoản",
+    copyBtn: "Copy",
+    copiedBtn: "✓ Đã chép",
+    transferRefTitle: "ℹ️ Nội dung chuyển khoản:",
+    transferRefDesc: (name: string) => `Quý khách vui lòng chỉ điền Tên đặt phòng trong nội dung chuyển khoản (ví dụ: ${name || "Nguyen Van A"}).`,
+    zelleBadge: "US Direct",
+    zelleDesc: "Dành cho khách hàng có tài khoản ngân hàng tại Mỹ",
+    scanZelleQR: "Quét mã Zelle",
+    zellePhone: "Số điện thoại Zelle:",
+    recipient: "Người nhận:",
+    zelleRefTitle: "ℹ️ Nội dung chuyển khoản Zelle:",
+    zelleRefDesc: (name: string) => `Quý khách vui lòng chỉ điền Tên đặt phòng trong nội dung chuyển khoản (ví dụ: ${name || "Nguyen Van A"}).`,
+    backToGuest: "← Quay lại thông tin khách",
+    confirmBooking: "Xác nhận đặt phòng ✓",
+    confirmingBooking: "Đang xử lý...",
+    bookingSummaryTitle: "Tóm tắt đặt phòng",
+    fromTime: "từ 14:00",
+    toTime: "cho đến 12:00",
+    stayNights: (n: number) => `${n} Số đêm`,
+    stayRooms: (n: number) => `${n} Phòng`,
+    stayGuests: (n: number) => `${n} Người lớn`,
+    roomsInfoTitle: "Thông tin phòng",
+    noRoomsSelected: "Chưa chọn phòng nào",
+    qtyLabel: (qty: number) => `Số lượng: ${qty} phòng`,
+    estTotal: "Tổng tạm tính",
+    continueBtn: "TIẾP TỤC →",
+    proceedToPaymentBtn: "ĐẾN THANH TOÁN →",
+    confirmReservationBtn: "XÁC NHẬN ĐẶT PHÒNG ✓",
+    nightsSuffix: (n: number) => `${n} đêm`,
+    mobileSelectRoomQty: "Vui lòng chọn số lượng phòng để tiếp tục",
+    mobileRoomTypesCount: (types: number, rooms: number) => `${types} loại phòng (${rooms} phòng)`,
+    detailsBtn: "Chi tiết ▾",
+    collapseBtn: "Thu gọn ▴",
+    mobileTaxIncluded: "Giá đã gồm tất cả thuế, phí",
+    mobileNoRoomSelected: "Chưa chọn phòng",
+    successTitle: "Đặt phòng thành công!",
+    successSubtitle: "Đơn đặt phòng của quý khách đã được tạo thành công trên hệ thống SOHO Residence & Hotel.",
+    bookingIdLabel: "MÃ ĐẶT PHÒNG (BOOKING ID)",
+    guestLabel: "Khách hàng:",
+    confirmEmailLabel: "Email xác nhận:",
+    estArrivalLabel: "Thời gian đến dự kiến:",
+    stayDatesLabel: "Lịch lưu trú:",
+    paymentMethodLabel: "Phương thức thanh toán:",
+    totalCostLabel: "Tổng chi phí:",
+    checkinGuideTitle: "ℹ️ Hướng dẫn nhận phòng:",
+    checkinGuideLine1: "• Giờ nhận phòng: từ 14:00 (Khách đến sau 22:00 vui lòng thông báo trước)",
+    checkinGuideLine2: "• Khi đến sảnh 100 Cô Giang, Q1, vui lòng gọi hotline lễ tân: (+84) 91 771 9966",
+    backHomeBtn: "Về trang chủ",
+    modalFullAmenities: "Tiện nghi đầy đủ",
+    noCountryFound: "Không tìm thấy quốc gia",
+  },
+  en: {
+    heroTag: "SOHO Residence & Hotel",
+    heroTitle: "Online Booking",
+    heroSubtitle: "Select stay dates, check live room availability and book directly with best rates.",
+    step1: "1. ROOM SELECTION",
+    step2: "2. GUEST INFO",
+    step3: "3. PAYMENT",
+    stayInfo: "1. Stay Information",
+    checkInLabel: "Check-in *",
+    checkOutLabel: "Check-out *",
+    adultsLabel: "Adults",
+    childrenLabel: "Children",
+    checkBtn: "Check Rooms",
+    tipBanner: "You can select the number of rooms using the + and − buttons below each apartment.",
+    loadingRooms: "Checking room availability...",
+    noRoomsTitle: "No rooms available for the selected dates. Please select other dates or contact our hotline.",
+    callHotline: "Call Hotline: (+84) 91 771 9966",
+    maxGuests: (n: number) => `Up to ${n} guests`,
+    availableCount: (n: number) => `Available: ${n}`,
+    soldOut: "Sold out",
+    bestRateBadge: "Best rate for direct booking",
+    ratePlanHeader: "Rate Plan",
+    totalEstHeader: "Total Estimate",
+    selectRoomsHeader: "Select Rooms",
+    roomOnly: "Room Only",
+    directOffer: "Direct Offer",
+    nightsRoomsSummary: (nights: number) => `${nights} Night(s) · 1 room`,
+    unavailable: "Unavailable",
+    taxIncluded: "Price includes all taxes and fees",
+    nonRefundable: "Non-refundable upon cancellation",
+    guestInfoStepTag: "STEP 2 / 3",
+    guestInfoTitle: "Guest Information",
+    guestInfoSubtitle: "Please provide your details so our reception can confirm your reservation and welcome you.",
+    nameLabel: "Full Name *",
+    phoneLabel: "Phone Number *",
+    emailLabel: "Contact Email *",
+    arrivalLabel: "Estimated Arrival Time *",
+    arrivalTip: "Front desk will prepare your apartment and welcome you at this time.",
+    minsOption: (m: number) => `${m} minutes`,
+    backToRooms: "← Back to Room Selection",
+    toPayment: "Proceed to Payment →",
+    errName: "Please enter your full name.",
+    errPhone: "Please enter your phone number.",
+    errEmail: "Please enter a valid email address.",
+    errSelectRoom: "Please select at least 1 room.",
+    errPaymentMethod: "Please select a payment method (Wise or Zelle).",
+    errGeneral: "Booking could not be created. Please try again.",
+    errNetwork: "Network error while submitting reservation.",
+    paymentStepTag: "STEP 3 / 3",
+    paymentTitle: "Payment Method",
+    paymentSubtitle: "Choose a convenient bank transfer method to secure your booking.",
+    wiseBadge: "International",
+    wiseDesc: "International transfer — SGD, GBP, CAD, EUR, PHP, NZD",
+    wiseBankTransfer: "Bank Transfer",
+    wiseSelectCurrency: "Select your currency to view local bank details.",
+    scanWiseQR: "Scan Wise QR",
+    accountHolder: "Account Holder:",
+    bankName: "Bank Name:",
+    accountNumber: "Account Number",
+    copyBtn: "Copy",
+    copiedBtn: "✓ Copied",
+    transferRefTitle: "ℹ️ Transfer Reference:",
+    transferRefDesc: (name: string) => `Please enter only your Booking Name in the transfer reference (e.g. ${name || "John Doe"}).`,
+    zelleBadge: "US Direct",
+    zelleDesc: "Instant transfer for customers with a US bank account",
+    scanZelleQR: "Scan Zelle QR",
+    zellePhone: "Zelle Phone / Email:",
+    recipient: "Recipient:",
+    zelleRefTitle: "ℹ️ Zelle Memo / Note:",
+    zelleRefDesc: (name: string) => `Please enter only your Booking Name in the memo (e.g. ${name || "John Doe"}).`,
+    backToGuest: "← Back to Guest Info",
+    confirmBooking: "Confirm Reservation ✓",
+    confirmingBooking: "Processing...",
+    bookingSummaryTitle: "Booking Summary",
+    fromTime: "from 14:00",
+    toTime: "until 12:00",
+    stayNights: (n: number) => `${n} Night(s)`,
+    stayRooms: (n: number) => `${n} Room(s)`,
+    stayGuests: (n: number) => `${n} Guest(s)`,
+    roomsInfoTitle: "Selected Rooms",
+    noRoomsSelected: "No rooms selected yet",
+    qtyLabel: (qty: number) => `Quantity: ${qty} room(s)`,
+    estTotal: "Estimated Total",
+    continueBtn: "CONTINUE →",
+    proceedToPaymentBtn: "PROCEED TO PAYMENT →",
+    confirmReservationBtn: "CONFIRM RESERVATION ✓",
+    nightsSuffix: (n: number) => `${n} night(s)`,
+    mobileSelectRoomQty: "Please select room quantity to proceed",
+    mobileRoomTypesCount: (types: number, rooms: number) => `${types} room types (${rooms} rooms)`,
+    detailsBtn: "Details ▾",
+    collapseBtn: "Collapse ▴",
+    mobileTaxIncluded: "Includes all taxes & fees",
+    mobileNoRoomSelected: "No room selected",
+    successTitle: "Booking Confirmed!",
+    successSubtitle: "Your reservation has been successfully created in SOHO Residence & Hotel system.",
+    bookingIdLabel: "BOOKING ID",
+    guestLabel: "Guest:",
+    confirmEmailLabel: "Confirmation Email:",
+    estArrivalLabel: "Estimated Arrival:",
+    stayDatesLabel: "Stay Dates:",
+    paymentMethodLabel: "Payment Method:",
+    totalCostLabel: "Total Cost:",
+    checkinGuideTitle: "ℹ️ Check-in Instructions:",
+    checkinGuideLine1: "• Check-in time: from 14:00 (Please notify us in advance if arriving after 22:00)",
+    checkinGuideLine2: "• Upon arrival at 100 Co Giang Lobby, D1, please call front desk: (+84) 91 771 9966",
+    backHomeBtn: "Back to Home",
+    modalFullAmenities: "All Amenities",
+    noCountryFound: "No country found",
+  },
+  zh: {
+    heroTag: "SOHO Residence & Hotel",
+    heroTitle: "在线预订",
+    heroSubtitle: "选择入住日期，查看实时房态，尊享直订最优价格。",
+    step1: "1. 确认房型",
+    step2: "2. 客人信息",
+    step3: "3. 支付方式",
+    stayInfo: "1. 入住信息",
+    checkInLabel: "入住日期 *",
+    checkOutLabel: "退房日期 *",
+    adultsLabel: "成人数",
+    childrenLabel: "儿童数",
+    checkBtn: "查询房态",
+    tipBanner: "您可以在每间公寓下方使用 + 和 − 按钮选择所需房间数量。",
+    loadingRooms: "正在查询实时房态...",
+    noRoomsTitle: "所选日期暂无空房。请选择其他日期或拨打客服热线。",
+    callHotline: "拨打客服热线: (+84) 91 771 9966",
+    maxGuests: (n: number) => `最多 ${n} 位客人`,
+    availableCount: (n: number) => `剩余房间: ${n}`,
+    soldOut: "已售罄",
+    bestRateBadge: "官方直订最优价格",
+    ratePlanHeader: "房价方案",
+    totalEstHeader: "预估总价",
+    selectRoomsHeader: "选择间数",
+    roomOnly: "纯房价格",
+    directOffer: "直订特惠",
+    nightsRoomsSummary: (nights: number) => `${nights} 晚 · 1 间房`,
+    unavailable: "不可选",
+    taxIncluded: "价格已含所有税费",
+    nonRefundable: "取消订单不可退款",
+    guestInfoStepTag: "步骤 2 / 3",
+    guestInfoTitle: "客人信息",
+    guestInfoSubtitle: "请填写您的信息，以便我们确认预订并做好接待。",
+    nameLabel: "姓名 *",
+    phoneLabel: "联系电话 *",
+    emailLabel: "电子邮箱 *",
+    arrivalLabel: "预计到达时间 *",
+    arrivalTip: "前台将根据此时间为您准备房间并做好接待。",
+    minsOption: (m: number) => `${m} 分钟`,
+    backToRooms: "← 返回选择房间",
+    toPayment: "继续前往支付 →",
+    errName: "请输入客人姓名。",
+    errPhone: "请输入联系电话。",
+    errEmail: "请输入有效的电子邮箱地址。",
+    errSelectRoom: "请至少选择 1 间房间。",
+    errPaymentMethod: "请选择支付方式（Wise 或 Zelle）。",
+    errGeneral: "预订创建失败，请稍后重试。",
+    errNetwork: "提交预订时网络连接错误。",
+    paymentStepTag: "步骤 3 / 3",
+    paymentTitle: "支付方式",
+    paymentSubtitle: "请选择便捷的转账方式以锁定房源。",
+    wiseBadge: "国际",
+    wiseDesc: "支持多种国际货币 — SGD, GBP, CAD, EUR, PHP, NZD",
+    wiseBankTransfer: "Bank Transfer",
+    wiseSelectCurrency: "选择您的币种以查看当地银行账户信息。",
+    scanWiseQR: "扫码 Wise QR",
+    accountHolder: "账户持有人：",
+    bankName: "开户银行：",
+    accountNumber: "银行账号",
+    copyBtn: "复制",
+    copiedBtn: "✓ 已复制",
+    transferRefTitle: "ℹ️ 转账附言/备注：",
+    transferRefDesc: (name: string) => `转账附言/备注请仅填写预订人姓名（例如：${name || "张三"}）。`,
+    zelleBadge: "US Direct",
+    zelleDesc: "适用于持有美国银行账户的客户免费转账",
+    scanZelleQR: "扫码 Zelle QR",
+    zellePhone: "Zelle 电话 / 邮箱：",
+    recipient: "收款人：",
+    zelleRefTitle: "ℹ️ Zelle 备注：",
+    zelleRefDesc: (name: string) => `Zelle 转账备注请仅填写预订人姓名（例如：${name || "张三"}）。`,
+    backToGuest: "← 返回客人信息",
+    confirmBooking: "确认预订 ✓",
+    confirmingBooking: "处理中...",
+    bookingSummaryTitle: "预订摘要",
+    fromTime: "14:00 起",
+    toTime: "至 12:00",
+    stayNights: (n: number) => `${n} 晚`,
+    stayRooms: (n: number) => `${n} 间房`,
+    stayGuests: (n: number) => `${n} 位客人`,
+    roomsInfoTitle: "已选房型",
+    noRoomsSelected: "尚未选择房间",
+    qtyLabel: (qty: number) => `数量：${qty} 间`,
+    estTotal: "预估总价",
+    continueBtn: "下一步 →",
+    proceedToPaymentBtn: "前往支付 →",
+    confirmReservationBtn: "确认预订 ✓",
+    nightsSuffix: (n: number) => `${n} 晚`,
+    mobileSelectRoomQty: "请选择房间数量以继续",
+    mobileRoomTypesCount: (types: number, rooms: number) => `${types} 种房型 (${rooms} 间)`,
+    detailsBtn: "详情 ▾",
+    collapseBtn: "收起 ▴",
+    mobileTaxIncluded: "已含所有税费",
+    mobileNoRoomSelected: "未选房间",
+    successTitle: "预订成功！",
+    successSubtitle: "您的预订已在 SOHO Residence & Hotel 系统中成功生成。",
+    bookingIdLabel: "预订编号 (BOOKING ID)",
+    guestLabel: "预订人：",
+    confirmEmailLabel: "确认邮箱：",
+    estArrivalLabel: "预计到达时间：",
+    stayDatesLabel: "入住日程：",
+    paymentMethodLabel: "支付方式：",
+    totalCostLabel: "总费用：",
+    checkinGuideTitle: "ℹ️ 入住指南：",
+    checkinGuideLine1: "• 入住时间：14:00 起（如在 22:00 后到达请提前通知）",
+    checkinGuideLine2: "• 到达第一郡 Cô Giang 街 100 号大堂时，请拨打前台热线：(+84) 91 771 9966",
+    backHomeBtn: "返回首页",
+    modalFullAmenities: "全部设施",
+    noCountryFound: "未找到匹配国家",
+  },
+};
+
+
 export default function BookingPageClient() {
   const t = useTranslations("booking");
   const locale = useLocale();
+  const txt = BOOKING_PAGE_I18N[locale as "vi" | "en" | "zh"] || BOOKING_PAGE_I18N.vi;
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -562,11 +894,11 @@ export default function BookingPageClient() {
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!checkIn || !checkOut) {
-      setSearchError("Vui lòng chọn ngày nhận phòng và ngày trả phòng.");
+      setSearchError(locale === "en" ? "Please select check-in and check-out dates." : locale === "zh" ? "请选择入住和退房日期。" : "Vui lòng chọn ngày nhận phòng và ngày trả phòng.");
       return;
     }
     if (checkOut <= checkIn) {
-      setSearchError("Ngày trả phòng phải sau ngày nhận phòng.");
+      setSearchError(locale === "en" ? "Check-out date must be after check-in date." : locale === "zh" ? "退房日期必须在入住日期之后。" : "Ngày trả phòng phải sau ngày nhận phòng.");
       return;
     }
     setSelectedQuantities({});
@@ -593,26 +925,26 @@ export default function BookingPageClient() {
   // Handle Booking submission
   const handleSubmitBooking = async () => {
     if (selectedItems.length === 0) {
-      setFormError("Vui lòng chọn ít nhất 1 phòng.");
+      setFormError(txt.errSelectRoom);
       return;
     }
     if (!fullName.trim()) {
-      setFormError("Vui lòng nhập họ và tên khách hàng.");
+      setFormError(txt.errName);
       setCurrentStep(2);
       return;
     }
     if (!phone.trim()) {
-      setFormError("Vui lòng nhập số điện thoại để lễ tân liên hệ xác nhận.");
+      setFormError(txt.errPhone);
       setCurrentStep(2);
       return;
     }
     if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setFormError("Vui lòng nhập địa chỉ email hợp lệ.");
+      setFormError(txt.errEmail);
       setCurrentStep(2);
       return;
     }
     if (!paymentMethod) {
-      setFormError("Vui lòng chọn phương thức thanh toán (Wise hoặc Zelle).");
+      setFormError(txt.errPaymentMethod);
       return;
     }
 
@@ -634,7 +966,7 @@ export default function BookingPageClient() {
         ":" +
         String(arrivalDate.getMinutes()).padStart(2, "0");
 
-      const arrivalNote = `[Dự kiến đến: +${arrivalMinutes} phút (~${arrivalHour})]`;
+      const arrivalNote = `[Dự kiến đến: +${txt.minsOption(arrivalMinutes)} (~${arrivalHour})]`;
 
       const paymentNote =
         paymentMethod === "wise"
@@ -673,7 +1005,7 @@ export default function BookingPageClient() {
       const data = await res.json();
 
       if (!data.success) {
-        setFormError(data.error || "Đặt phòng không thành công. Vui lòng thử lại.");
+        setFormError(data.error || txt.errGeneral);
         setIsSubmitting(false);
         return;
       }
@@ -682,7 +1014,7 @@ export default function BookingPageClient() {
       setCurrentStep(4);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err: any) {
-      setFormError(err.message || "Lỗi kết nối khi gửi thông tin đặt phòng.");
+      setFormError(err.message || txt.errNetwork);
     } finally {
       setIsSubmitting(false);
     }
@@ -710,21 +1042,13 @@ export default function BookingPageClient() {
             className="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal tracking-wide !text-white mb-3"
             style={{ color: "#ffffff" }}
           >
-            {locale === "en"
-              ? "Online Booking"
-              : locale === "zh"
-              ? "在线预订"
-              : "Đặt phòng trực tuyến"}
+            {txt.heroTitle}
           </h1>
           <p
             className="font-sans text-xs sm:text-sm !text-[#e9ecef] max-w-xl"
             style={{ color: "#e9ecef" }}
           >
-            {locale === "en"
-              ? "Select stay dates, check room availability and book directly with best rates."
-              : locale === "zh"
-              ? "选择入住日期，查看实时房态，尊享直订最优价格。"
-              : "Chọn ngày lưu trú, xem phòng còn trống và đặt phòng nhanh chóng với giá ưu đãi trực tiếp."}
+            {txt.heroSubtitle}
           </p>
         </div>
       </section>
@@ -751,7 +1075,7 @@ export default function BookingPageClient() {
             <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[10px]">
               1
             </span>
-            <span>XÁC NHẬN PHÒNG</span>
+            <span>{txt.step1}</span>
           </button>
 
           <span className="text-[#dee2e6] text-xs">›</span>
@@ -775,7 +1099,7 @@ export default function BookingPageClient() {
             <span className="w-5 h-5 rounded-full bg-black/10 flex items-center justify-center text-[10px]">
               2
             </span>
-            <span>THÔNG TIN KHÁCH</span>
+            <span>{txt.step2}</span>
           </button>
 
           <span className="text-[#dee2e6] text-xs">›</span>
@@ -794,7 +1118,7 @@ export default function BookingPageClient() {
             <span className="w-5 h-5 rounded-full bg-black/10 flex items-center justify-center text-[10px]">
               3
             </span>
-            <span>THANH TOÁN</span>
+            <span>{txt.step3}</span>
           </button>
         </div>
       </div>
@@ -807,15 +1131,15 @@ export default function BookingPageClient() {
               ✓
             </div>
             <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#1e2022] mb-2">
-              Đặt phòng thành công!
+              {txt.successTitle}
             </h2>
             <p className="font-sans text-xs sm:text-sm text-[#6c757d] mb-6">
-              Đơn đặt phòng của quý khách đã được tạo thành công trên hệ thống SOHO Residence & Hotel.
+              {txt.successSubtitle}
             </p>
 
             <div className="border border-[#c99a2c]/60 bg-[#fdfaf3] px-6 py-4 rounded-xl mb-6 inline-block">
               <span className="font-sans text-[10px] tracking-[0.2em] uppercase text-[#6c757d] block mb-1">
-                MÃ ĐẶT PHÒNG (BOOKING ID)
+                {txt.bookingIdLabel}
               </span>
               <span className="font-mono text-xl sm:text-2xl font-bold text-[#1e2022] tracking-wider">
                 {createdBooking.id?.slice(0, 8).toUpperCase()}
@@ -824,31 +1148,31 @@ export default function BookingPageClient() {
 
             <div className="border border-[#e9ecef] bg-[#f8f9fa] rounded-xl p-4 text-left font-sans text-xs space-y-2.5 mb-6">
               <div className="flex justify-between py-1 border-b border-[#e9ecef]">
-                <span className="text-[#6c757d]">Khách hàng:</span>
+                <span className="text-[#6c757d]">{txt.guestLabel}</span>
                 <span className="font-semibold text-[#1e2022]">
                   {fullName} ({selectedCountry.dialCode} {phone})
                 </span>
               </div>
               <div className="flex justify-between py-1 border-b border-[#e9ecef]">
-                <span className="text-[#6c757d]">Email xác nhận:</span>
+                <span className="text-[#6c757d]">{txt.confirmEmailLabel}</span>
                 <span className="font-semibold text-[#1e2022]">
                   {email}
                 </span>
               </div>
               <div className="flex justify-between py-1 border-b border-[#e9ecef]">
-                <span className="text-[#6c757d]">Thời gian đến dự kiến:</span>
+                <span className="text-[#6c757d]">{txt.estArrivalLabel}</span>
                 <span className="font-semibold text-[#1e2022]">
-                  {arrivalMinutes} phút
+                  {txt.minsOption(arrivalMinutes)}
                 </span>
               </div>
               <div className="flex justify-between py-1 border-b border-[#e9ecef]">
-                <span className="text-[#6c757d]">Lịch lưu trú:</span>
+                <span className="text-[#6c757d]">{txt.stayDatesLabel}</span>
                 <span className="font-semibold text-[#1e2022]">
-                  {formatDisplayDate(checkIn)} → {formatDisplayDate(checkOut)} ({nights} đêm)
+                  {formatDisplayDate(checkIn)} → {formatDisplayDate(checkOut)} ({txt.nightsSuffix(nights)})
                 </span>
               </div>
               <div className="flex justify-between py-1 border-b border-[#e9ecef]">
-                <span className="text-[#6c757d]">Phương thức thanh toán:</span>
+                <span className="text-[#6c757d]">{txt.paymentMethodLabel}</span>
                 <span className="font-semibold text-[#c99a2c]">
                   {paymentMethod === "wise"
                     ? `Wise Transfer (${selectedCurrency})`
@@ -856,7 +1180,7 @@ export default function BookingPageClient() {
                 </span>
               </div>
               <div className="flex justify-between py-1">
-                <span className="text-[#6c757d]">Tổng chi phí:</span>
+                <span className="text-[#6c757d]">{txt.totalCostLabel}</span>
                 <span className="font-bold text-[#c99a2c] text-sm">
                   {formatPrice(totalPrice)}
                 </span>
@@ -864,9 +1188,9 @@ export default function BookingPageClient() {
             </div>
 
             <div className="p-4 bg-emerald-50/60 border border-emerald-200 rounded-xl text-left font-sans text-xs text-[#2b593f] mb-8 leading-relaxed">
-              <p className="font-bold mb-1">ℹ️ Hướng dẫn nhận phòng:</p>
-              <p>• Giờ nhận phòng: từ 14:00 (Khách đến sau 22:00 vui lòng thông báo trước)</p>
-              <p>• Khi đến sảnh 100 Cô Giang, Q1, vui lòng gọi hotline lễ tân: <strong>(+84) 91 771 9966</strong></p>
+              <p className="font-bold mb-1">{txt.checkinGuideTitle}</p>
+              <p>{txt.checkinGuideLine1}</p>
+              <p>{txt.checkinGuideLine2}</p>
             </div>
 
             <div className="flex justify-center gap-4">
@@ -874,7 +1198,7 @@ export default function BookingPageClient() {
                 href="/"
                 className="bg-[#c99a2c] text-white px-8 py-3 rounded-xl font-sans text-xs uppercase tracking-wider font-bold hover:bg-[#a77b1b] transition-all"
               >
-                Về trang chủ
+                {txt.backHomeBtn}
               </Link>
             </div>
           </div>
@@ -883,19 +1207,19 @@ export default function BookingPageClient() {
         {/* ── STEPS 1, 2, 3 LAYOUT ────────────────────────────────────────── */}
         {currentStep < 4 && (
           <div className="space-y-6">
-            {/* ── Search Bar: 1. Thông tin lưu trú ─────────────────────────── */}
+            {/* ── Search Bar: {txt.stayInfo} ─────────────────────────── */}
             <div className="bg-white rounded-2xl border border-[#e9ecef] p-4 sm:p-5 shadow-xs">
               <div className="flex items-center gap-2 mb-3">
                 <span className="w-2 h-2 rounded-full bg-[#c99a2c]" />
                 <h3 className="font-sans text-xs font-bold uppercase tracking-wider text-[#1e2022]">
-                  1. Thông tin lưu trú
+                  {txt.stayInfo}
                 </h3>
               </div>
 
               <form onSubmit={handleSearchSubmit}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.2fr_1.2fr_0.8fr_0.8fr_auto] gap-3 items-end">
                   <DatePicker
-                    label="Ngày nhận *"
+                    label={txt.checkInLabel}
                     id="booking-page-checkin"
                     value={checkIn}
                     onChange={(v) => {
@@ -906,7 +1230,7 @@ export default function BookingPageClient() {
                   />
 
                   <DatePicker
-                    label="Ngày trả *"
+                    label={txt.checkOutLabel}
                     id="booking-page-checkout"
                     value={checkOut}
                     minDate={minCheckOutDate}
@@ -917,7 +1241,7 @@ export default function BookingPageClient() {
                   {/* Adults Counter */}
                   <div className="flex flex-col gap-1">
                     <span className="text-[10px] font-sans font-medium tracking-[0.12em] uppercase text-[#6c757d]">
-                      Người lớn
+                      {txt.adultsLabel}
                     </span>
                     <div className="flex items-center justify-between border border-[#e9ecef] rounded-lg px-2 py-1.5 bg-[#f8f9fa] h-[42px]">
                       <button
@@ -941,7 +1265,7 @@ export default function BookingPageClient() {
                   {/* Children Counter */}
                   <div className="flex flex-col gap-1">
                     <span className="text-[10px] font-sans font-medium tracking-[0.12em] uppercase text-[#6c757d]">
-                      Trẻ em
+                      {txt.childrenLabel}
                     </span>
                     <div className="flex items-center justify-between border border-[#e9ecef] rounded-lg px-2 py-1.5 bg-[#f8f9fa] h-[42px]">
                       <button
@@ -971,7 +1295,7 @@ export default function BookingPageClient() {
                       hover:bg-[#a77b1b] transition-all cursor-pointer shadow-sm
                     "
                   >
-                    Kiểm tra phòng
+                    {txt.checkBtn}
                   </button>
                 </div>
               </form>
@@ -984,7 +1308,7 @@ export default function BookingPageClient() {
             {/* Helper Notice banner */}
             <div className="px-4 py-2.5 bg-blue-50/70 border border-blue-200 rounded-xl text-blue-800 font-sans text-xs flex items-center gap-2">
               <span>💡</span>
-              <span>Bạn có thể chọn số lượng phòng phù hợp bằng nút <strong>+</strong> và <strong>−</strong> bên dưới mỗi căn hộ.</span>
+              <span>{txt.tipBanner}</span>
             </div>
 
             {/* ── MAIN 3-COLUMN CONTENT GRID ──────────────────────────────── */}
@@ -997,18 +1321,18 @@ export default function BookingPageClient() {
                     {isLoading ? (
                       <div className="py-20 flex flex-col items-center justify-center gap-3 text-center bg-white rounded-2xl border border-[#e9ecef]">
                         <div className="w-10 h-10 border-2 border-[#c99a2c] border-t-transparent rounded-full animate-spin" />
-                        <p className="font-sans text-xs text-[#6c757d]">Đang kiểm tra phòng trống...</p>
+                        <p className="font-sans text-xs text-[#6c757d]">{txt.loadingRooms}</p>
                       </div>
                     ) : rooms.length === 0 ? (
                       <div className="py-16 text-center bg-white rounded-2xl border border-[#e9ecef] p-6">
                         <p className="font-sans text-sm text-[#6c757d] mb-4">
-                          Hiện không còn phòng trống cho lịch lưu trú đã chọn. Quý khách vui lòng chọn ngày khác hoặc liên hệ hotline.
+                          {txt.noRoomsTitle}
                         </p>
                         <a
                           href="tel:+84917719966"
                           className="inline-block border border-[#c99a2c] text-[#c99a2c] px-6 py-2.5 rounded-xl font-sans text-xs uppercase font-bold"
                         >
-                          Gọi Hotline: (+84) 91 771 9966
+                          {txt.callHotline}
                         </a>
                       </div>
                     ) : (
@@ -1056,7 +1380,7 @@ export default function BookingPageClient() {
                                       </p>
                                       <p className="flex items-center gap-1.5 text-[11px] text-[#6c757d]">
                                         <span>👥</span>
-                                        <span>Tối đa {room.meta?.maxOccupancy || room.occ_adults} khách</span>
+                                        <span>{txt.maxGuests(room.meta?.maxOccupancy || room.occ_adults)}</span>
                                       </p>
                                     </div>
 
@@ -1067,7 +1391,7 @@ export default function BookingPageClient() {
                                           ? "Highlights"
                                           : locale === "zh"
                                           ? "核心设施"
-                                          : "Tiện ích nổi bật"}
+                                          : locale === "en" ? "Key Amenities" : "Tiện ích nổi bật"}
                                       </span>
                                       <ul className="space-y-1 text-[11px] font-sans text-[#495057]">
                                         {(DEFAULT_HIGHLIGHTED_AMENITIES[locale] || DEFAULT_HIGHLIGHTED_AMENITIES.vi).map(
@@ -1098,11 +1422,11 @@ export default function BookingPageClient() {
 
                                       {isSoldOut ? (
                                         <span className="px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 text-[11px] font-sans font-bold">
-                                          Hết phòng
+                                          {txt.soldOut}
                                         </span>
                                       ) : (
                                         <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-sans font-bold">
-                                          Phòng còn trống: {room.quantity}
+                                          {txt.availableCount(room.quantity)}
                                         </span>
                                       )}
                                     </div>
@@ -1110,7 +1434,7 @@ export default function BookingPageClient() {
                                     {/* Direct Booking Badge */}
                                     <div className="flex items-center gap-1.5 text-xs text-[#c99a2c] font-semibold mb-2">
                                       <span>🏷️</span>
-                                      <span>Giá tốt nhất khi đặt trực tiếp</span>
+                                      <span>{txt.bestRateBadge}</span>
                                     </div>
 
                                     {/* Short description */}
@@ -1125,19 +1449,19 @@ export default function BookingPageClient() {
                                     {/* ── BẢNG GÓI GIÁ THE BOK STYLE ── */}
                                     <div className="border border-[#e9ecef] rounded-xl overflow-hidden mb-3">
                                       <div className="grid grid-cols-[1fr_auto_auto] sm:grid-cols-[1.5fr_1.2fr_1fr] bg-[#1e2022] text-white px-3 py-2 text-[11px] font-sans font-semibold">
-                                        <span>Gói giá</span>
-                                        <span className="text-right sm:text-left">Tổng tạm tính</span>
-                                        <span className="text-right">Chọn số phòng</span>
+                                        <span>{txt.ratePlanHeader}</span>
+                                        <span className="text-right sm:text-left">{txt.totalEstHeader}</span>
+                                        <span className="text-right">{txt.selectRoomsHeader}</span>
                                       </div>
 
                                       {/* Rate row */}
                                       <div className="grid grid-cols-[1fr_auto_auto] sm:grid-cols-[1.5fr_1.2fr_1fr] items-center p-3 gap-2 bg-white hover:bg-[#fdfaf3] transition-colors">
                                         <div>
                                           <span className="font-sans text-xs font-bold text-[#1e2022] block">
-                                            Chỉ phòng
+                                            {txt.roomOnly}
                                           </span>
                                           <span className="text-[10px] text-emerald-600 block">
-                                            Ưu đãi trực tiếp
+                                            {txt.directOffer}
                                           </span>
                                         </div>
 
@@ -1146,14 +1470,14 @@ export default function BookingPageClient() {
                                             {formatPrice(totalPriceEstimate)}
                                           </span>
                                           <span className="text-[10px] text-[#6c757d] block">
-                                            {nights} Số đêm · 1 phòng
+                                            {txt.nightsRoomsSummary(nights)}
                                           </span>
                                         </div>
 
                                         {/* + / - Quantity Selector */}
                                         <div className="flex items-center justify-end">
                                           {isSoldOut ? (
-                                            <span className="text-xs text-[#adb5bd] italic">Không khả dụng</span>
+                                            <span className="text-xs text-[#adb5bd] italic">{txt.unavailable}</span>
                                           ) : (
                                             <div className="flex items-center gap-1.5 border border-[#dee2e6] rounded-lg p-1 bg-white">
                                               <button
@@ -1185,11 +1509,11 @@ export default function BookingPageClient() {
                                     <div className="space-y-1 font-sans text-[11px] text-[#6c757d]">
                                       <p className="flex items-center gap-1.5">
                                         <span className="text-emerald-600">✓</span>
-                                        <span>Giá bao gồm tất cả các loại thuế và phí</span>
+                                        <span>{txt.taxIncluded}</span>
                                       </p>
                                       <p className="flex items-center gap-1.5">
                                         <span>•</span>
-                                        <span>Không hoàn trả phí khi hủy phòng</span>
+                                        <span>{txt.nonRefundable}</span>
                                       </p>
                                     </div>
                                   </div>
@@ -1208,13 +1532,13 @@ export default function BookingPageClient() {
                   <div className="bg-white rounded-2xl border border-[#e9ecef] p-5 sm:p-7 shadow-xs space-y-5">
                     <div className="border-b border-[#e9ecef] pb-3">
                       <span className="font-sans text-[10px] tracking-[0.2em] uppercase text-[#c99a2c] font-bold block mb-1">
-                        BƯỚC 2 / 3
+                        {txt.guestInfoStepTag}
                       </span>
                       <h2 className="font-serif text-2xl font-bold text-[#1e2022]">
-                        Thông tin khách hàng
+                        {txt.guestInfoTitle}
                       </h2>
                       <p className="font-sans text-xs text-[#6c757d]">
-                        Vui lòng nhập thông tin để khách sạn liên hệ xác nhận và chuẩn bị đón tiếp.
+                        {txt.guestInfoSubtitle}
                       </p>
                     </div>
 
@@ -1228,14 +1552,14 @@ export default function BookingPageClient() {
                       {/* Họ và tên */}
                       <div>
                         <label className="block font-sans text-xs text-[#6c757d] mb-1.5 font-medium">
-                          Họ và tên *
+                          {txt.nameLabel}
                         </label>
                         <input
                           type="text"
                           required
                           value={fullName}
                           onChange={(e) => setFullName(e.target.value)}
-                          placeholder="Nguyễn Văn A"
+                          placeholder={locale === "en" ? "John Doe" : locale === "zh" ? "张三" : "Nguyễn Văn A"}
                           className="w-full bg-[#f8f9fa] border border-[#e9ecef] rounded-xl text-[#1e2022] px-3.5 py-2.5 font-sans text-sm focus:border-[#c99a2c] focus:outline-none"
                         />
                       </div>
@@ -1243,7 +1567,7 @@ export default function BookingPageClient() {
                       {/* Số điện thoại kèm Combobox Mã vùng */}
                       <div>
                         <label className="block font-sans text-xs text-[#6c757d] mb-1.5 font-medium">
-                          Số điện thoại *
+                          {txt.phoneLabel}
                         </label>
                         <div className="flex items-center gap-2">
                           {/* Searchable Dial Code Combobox */}
@@ -1303,7 +1627,7 @@ export default function BookingPageClient() {
                                   })
                                 ) : (
                                   <div className="px-3 py-3 text-xs text-center text-[#adb5bd] font-sans">
-                                    Không tìm thấy quốc gia
+                                    {txt.noCountryFound}
                                   </div>
                                 )}
                               </div>
@@ -1329,7 +1653,7 @@ export default function BookingPageClient() {
                       {/* Email liên hệ (Bắt buộc) */}
                       <div>
                         <label className="block font-sans text-xs text-[#6c757d] mb-1.5 font-medium">
-                          Email liên hệ *
+                          {txt.emailLabel}
                         </label>
                         <input
                           type="email"
@@ -1344,7 +1668,7 @@ export default function BookingPageClient() {
                       {/* Thời gian đến dự kiến */}
                       <div>
                         <label className="block font-sans text-xs text-[#6c757d] mb-1.5 font-medium">
-                          Thời gian đến dự kiến *
+                          {txt.arrivalLabel}
                         </label>
                         <div className="relative">
                           <select
@@ -1353,13 +1677,13 @@ export default function BookingPageClient() {
                             className="w-full bg-[#f8f9fa] border border-[#e9ecef] rounded-xl text-[#1e2022] px-3.5 py-2.5 font-sans text-sm focus:border-[#c99a2c] focus:outline-none cursor-pointer appearance-none pr-10"
                           >
                             <option value={15}>
-                              {locale === "en" ? "15 minutes" : locale === "zh" ? "15分钟" : "15 phút"}
+                              {txt.minsOption(15)}
                             </option>
                             <option value={30}>
-                              {locale === "en" ? "30 minutes" : locale === "zh" ? "30分钟" : "30 phút"}
+                              {txt.minsOption(30)}
                             </option>
                             <option value={60}>
-                              {locale === "en" ? "60 minutes" : locale === "zh" ? "60分钟" : "60 phút"}
+                              {txt.minsOption(60)}
                             </option>
                           </select>
                           <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-xs text-[#6c757d]">
@@ -1367,7 +1691,7 @@ export default function BookingPageClient() {
                           </div>
                         </div>
                         <p className="text-[11px] text-[#868e96] mt-1 font-sans">
-                          Lễ tân sẽ chuẩn bị phòng và đón tiếp quý khách đúng thời gian này.
+                          {txt.arrivalTip}
                         </p>
                       </div>
                     </div>
@@ -1378,22 +1702,22 @@ export default function BookingPageClient() {
                         onClick={() => setCurrentStep(1)}
                         className="text-xs font-sans text-[#6c757d] hover:text-[#1e2022] font-semibold cursor-pointer"
                       >
-                        ← Quay lại chọn phòng
+                        {txt.backToRooms}
                       </button>
 
                       <button
                         type="button"
                         onClick={() => {
                           if (!fullName.trim()) {
-                            setFormError("Vui lòng nhập họ và tên.");
+                            setFormError(txt.errName);
                             return;
                           }
                           if (!phone.trim()) {
-                            setFormError("Vui lòng nhập số điện thoại.");
+                            setFormError(txt.errPhone);
                             return;
                           }
                           if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-                            setFormError("Vui lòng nhập địa chỉ email hợp lệ.");
+                            setFormError(txt.errEmail);
                             return;
                           }
                           setFormError("");
@@ -1402,7 +1726,7 @@ export default function BookingPageClient() {
                         }}
                         className="bg-[#c99a2c] text-white px-8 py-3 rounded-xl font-sans text-xs uppercase tracking-wider font-bold hover:bg-[#a77b1b] transition-all cursor-pointer shadow-sm"
                       >
-                        Tiếp tục đến thanh toán →
+                        {txt.toPayment}
                       </button>
                     </div>
                   </div>
@@ -1413,13 +1737,13 @@ export default function BookingPageClient() {
                   <div className="bg-white rounded-2xl border border-[#e9ecef] p-5 sm:p-7 shadow-xs space-y-6">
                     <div className="border-b border-[#e9ecef] pb-3">
                       <span className="font-sans text-[10px] tracking-[0.2em] uppercase text-[#c99a2c] font-bold block mb-1">
-                        BƯỚC 3 / 3
+                        {txt.paymentStepTag}
                       </span>
                       <h2 className="font-serif text-2xl font-bold text-[#1e2022]">
-                        Phương thức thanh toán
+                        {txt.paymentTitle}
                       </h2>
                       <p className="font-sans text-xs text-[#6c757d]">
-                        Chọn phương thức chuyển khoản thuận tiện để giữ phòng.
+                        {txt.paymentSubtitle}
                       </p>
                     </div>
 
@@ -1461,11 +1785,11 @@ export default function BookingPageClient() {
                                 Wise Transfer
                               </span>
                               <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#c99a2c]/10 text-[#c99a2c] font-semibold">
-                                Quốc tế
+                                {txt.wiseBadge}
                               </span>
                             </div>
                             <p className="font-sans text-[11px] text-[#6c757d] truncate">
-                              Chuyển khoản quốc tế — SGD, GBP, CAD, EUR, PHP, NZD
+                              {txt.wiseDesc}
                             </p>
                           </div>
                         </div>
@@ -1493,7 +1817,7 @@ export default function BookingPageClient() {
                             <div>
                               <h4 className="font-sans text-sm font-bold text-[#1e2022]">Bank Transfer</h4>
                               <p className="font-sans text-[11px] text-[#6c757d]">
-                                Select your currency to view local bank details.
+                                {txt.wiseSelectCurrency}
                               </p>
                             </div>
                             <span className="px-2 py-0.5 rounded-full bg-[#c99a2c]/10 text-[#c99a2c] text-[11px] font-bold">
@@ -1537,13 +1861,13 @@ export default function BookingPageClient() {
                                 />
                               </div>
                               <span className="font-sans text-[10px] text-[#6c757d] uppercase tracking-wider block font-semibold text-center">
-                                Quét mã Wise
+                                {txt.scanWiseQR}
                               </span>
                             </div>
 
                             <div className="space-y-2 font-sans text-xs">
                               <div className="flex items-center justify-between py-1 border-b border-[#f1f3f5]">
-                                <span className="text-[#6c757d] text-[11px]">Account Holder:</span>
+                                <span className="text-[#6c757d] text-[11px]">{txt.accountHolder}</span>
                                 <div className="flex items-center gap-1.5">
                                   <span className="font-semibold text-[#1e2022]">Ngan Thi Thu Vu</span>
                                   <CopyIconButton valueToCopy="Ngan Thi Thu Vu" />
@@ -1551,7 +1875,7 @@ export default function BookingPageClient() {
                               </div>
 
                               <div className="flex items-center justify-between py-1 border-b border-[#f1f3f5]">
-                                <span className="text-[#6c757d] text-[11px]">Bank Name:</span>
+                                <span className="text-[#6c757d] text-[11px]">{txt.bankName}</span>
                                 <div className="flex items-center gap-1.5">
                                   <span className="font-semibold text-[#1e2022] truncate max-w-[170px] sm:max-w-none">
                                     {currentWiseInfo.bank}
@@ -1563,7 +1887,7 @@ export default function BookingPageClient() {
                               <div className="bg-[#f8f9fa] rounded-lg p-2.5 border border-[#e9ecef] flex items-center justify-between gap-2">
                                 <div>
                                   <span className="block text-[10px] text-[#6c757d] uppercase tracking-wider">
-                                    Account Number
+                                    {txt.accountNumber}
                                   </span>
                                   <span className="font-mono text-base font-bold text-[#1e2022] tracking-wide">
                                     {currentWiseInfo.accountNumber}
@@ -1603,6 +1927,16 @@ export default function BookingPageClient() {
                                   <span className="font-semibold text-xs">—</span>
                                 </div>
                               )}
+
+                              {/* Transfer Reference Note Box */}
+                              <div className="p-2.5 bg-[#fdfaf3] border border-[#c99a2c]/30 rounded-lg text-left mt-2">
+                                <p className="font-sans text-[11px] font-bold text-[#c99a2c] mb-0.5">
+                                  {txt.transferRefTitle}
+                                </p>
+                                <p className="font-sans text-[11px] text-[#495057]">
+                                  {txt.transferRefDesc(fullName)}
+                                </p>
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -1643,7 +1977,7 @@ export default function BookingPageClient() {
                               </span>
                             </div>
                             <p className="font-sans text-[11px] text-[#6c757d] truncate">
-                              Dành cho khách hàng có tài khoản ngân hàng tại Mỹ
+                              {txt.zelleDesc}
                             </p>
                           </div>
                         </div>
@@ -1671,7 +2005,7 @@ export default function BookingPageClient() {
                             <div>
                               <h4 className="font-sans text-sm font-bold text-[#1e2022]">Zelle — USD Transfer</h4>
                               <p className="font-sans text-[11px] text-[#6c757d]">
-                                Dành cho khách hàng có tài khoản ngân hàng tại Mỹ
+                                {txt.zelleDesc}
                               </p>
                             </div>
                             <span className="px-2 py-0.5 rounded-full bg-[#c99a2c]/10 text-[#c99a2c] text-[11px] font-bold">
@@ -1691,13 +2025,13 @@ export default function BookingPageClient() {
                                 />
                               </div>
                               <span className="font-sans text-[10px] text-[#6c757d] uppercase tracking-wider block font-semibold text-center">
-                                Quét mã Zelle
+                                {txt.scanZelleQR}
                               </span>
                             </div>
 
                             <div className="space-y-2 font-sans text-xs">
                               <div className="flex items-center justify-between py-1 border-b border-[#f1f3f5]">
-                                <span className="text-[#6c757d] text-[11px]">Zelle Phone Number:</span>
+                                <span className="text-[#6c757d] text-[11px]">{txt.zellePhone}</span>
                                 <div className="flex items-center gap-1.5">
                                   <span className="font-semibold text-[#1e2022]">656-214-1655</span>
                                   <CopyIconButton valueToCopy="6562141655" />
@@ -1705,16 +2039,22 @@ export default function BookingPageClient() {
                               </div>
 
                               <div className="flex items-center justify-between py-1 border-b border-[#f1f3f5]">
-                                <span className="text-[#6c757d] text-[11px]">Recipient:</span>
+                                <span className="text-[#6c757d] text-[11px]">{txt.recipient}</span>
                                 <div className="flex items-center gap-1.5">
                                   <span className="font-semibold text-[#1e2022]">Ngan Vu</span>
                                   <CopyIconButton valueToCopy="Ngan Vu" />
                                 </div>
                               </div>
 
-                              <p className="text-[11px] text-[#6c757d] italic pt-1">
-                                * Sau khi gửi yêu cầu, quý khách vui lòng chuyển khoản qua Zelle với nội dung: <strong>[Tên của bạn] - [Số điện thoại]</strong>
-                              </p>
+                              {/* Transfer Reference Note Box */}
+                              <div className="p-2.5 bg-[#fdfaf3] border border-[#c99a2c]/30 rounded-lg text-left mt-2">
+                                <p className="font-sans text-[11px] font-bold text-[#c99a2c] mb-0.5">
+                                  {txt.zelleRefTitle}
+                                </p>
+                                <p className="font-sans text-[11px] text-[#495057]">
+                                  {txt.zelleRefDesc(fullName)}
+                                </p>
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -1727,7 +2067,7 @@ export default function BookingPageClient() {
                         onClick={() => setCurrentStep(2)}
                         className="text-xs font-sans text-[#6c757d] hover:text-[#1e2022] font-semibold cursor-pointer"
                       >
-                        ← Quay lại thông tin khách
+                        {txt.backToGuest}
                       </button>
 
                       <button
@@ -1739,7 +2079,7 @@ export default function BookingPageClient() {
                           hover:bg-[#a77b1b] transition-all cursor-pointer shadow-md disabled:opacity-50
                         "
                       >
-                        {isSubmitting ? "Đang xử lý..." : "Xác nhận đặt phòng ✓"}
+                        {isSubmitting ? txt.confirmingBooking : txt.confirmBooking}
                       </button>
                     </div>
                   </div>
@@ -1750,7 +2090,7 @@ export default function BookingPageClient() {
               <div className="hidden lg:block sticky top-36">
                 <div className="bg-white rounded-2xl border border-[#e9ecef] p-5 shadow-xs space-y-4">
                   <h3 className="font-serif text-lg font-bold text-[#1e2022] border-b border-[#e9ecef] pb-3">
-                    Tóm tắt đặt phòng
+                    {txt.bookingSummaryTitle}
                   </h3>
 
                   {/* Dates & times */}
@@ -1761,28 +2101,28 @@ export default function BookingPageClient() {
                       <span>{formatDisplayDate(checkOut)}</span>
                     </div>
                     <div className="flex items-center justify-between text-[#6c757d] text-[11px]">
-                      <span>từ 14:00</span>
-                      <span>cho đến 12:00</span>
+                      <span>{txt.fromTime}</span>
+                      <span>{txt.toTime}</span>
                     </div>
                   </div>
 
                   {/* Stay details badge */}
                   <div className="p-2.5 bg-[#f8f9fa] rounded-xl border border-[#e9ecef] flex items-center justify-between text-xs font-sans text-[#495057]">
-                    <span>{nights} Số đêm</span>
+                    <span>{txt.stayNights(nights)}</span>
                     <span>•</span>
-                    <span>{totalRoomsCount} Phòng</span>
+                    <span>{txt.stayRooms(totalRoomsCount)}</span>
                     <span>•</span>
-                    <span>{adults} Người lớn</span>
+                    <span>{txt.stayGuests(adults)}</span>
                   </div>
 
                   {/* Selected rooms breakdown */}
                   <div className="space-y-2 border-t border-[#f1f3f5] pt-3">
                     <span className="font-sans text-[11px] font-bold uppercase tracking-wider text-[#6c757d] block">
-                      Thông tin phòng
+                      {txt.roomsInfoTitle}
                     </span>
 
                     {selectedItems.length === 0 ? (
-                      <p className="font-sans text-xs text-[#adb5bd] italic">Chưa chọn phòng nào</p>
+                      <p className="font-sans text-xs text-[#adb5bd] italic">{txt.noRoomsSelected}</p>
                     ) : (
                       <div className="space-y-2">
                         {selectedItems.map(({ room, qty, subtotal }) => (
@@ -1794,7 +2134,7 @@ export default function BookingPageClient() {
                               <span className="font-semibold text-[#1e2022] block">
                                 {locale === "vi" ? room.meta?.nameVi : room.title}
                               </span>
-                              <span className="text-[11px] text-[#6c757d]">Số lượng: {qty} phòng</span>
+                              <span className="text-[11px] text-[#6c757d]">{txt.qtyLabel(qty)}</span>
                             </div>
                             <span className="font-semibold text-[#c99a2c]">
                               {formatPrice(subtotal)}
@@ -1807,12 +2147,12 @@ export default function BookingPageClient() {
 
                   {/* Total summary */}
                   <div className="border-t border-[#e9ecef] pt-3">
-                    <span className="font-sans text-xs text-[#6c757d] block mb-0.5">Tổng tạm tính</span>
+                    <span className="font-sans text-xs text-[#6c757d] block mb-0.5">{txt.estTotal}</span>
                     <span className="font-serif text-2xl font-bold text-[#c99a2c] block">
                       {formatPrice(totalPrice)}
                     </span>
                     <span className="font-sans text-[10px] text-[#adb5bd] block mt-0.5">
-                      Giá bao gồm tất cả các loại thuế và phí
+                      {txt.taxIncluded}
                     </span>
                   </div>
 
@@ -1831,7 +2171,7 @@ export default function BookingPageClient() {
                         disabled:bg-[#dee2e6] disabled:text-[#adb5bd] disabled:cursor-not-allowed disabled:shadow-none
                       "
                     >
-                      TIẾP TỤC →
+                      {txt.continueBtn}
                     </button>
                   )}
 
@@ -1840,15 +2180,15 @@ export default function BookingPageClient() {
                       type="button"
                       onClick={() => {
                         if (!fullName.trim()) {
-                          setFormError("Vui lòng nhập họ và tên.");
+                          setFormError(txt.errName);
                           return;
                         }
                         if (!phone.trim()) {
-                          setFormError("Vui lòng nhập số điện thoại.");
+                          setFormError(txt.errPhone);
                           return;
                         }
                         if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-                          setFormError("Vui lòng nhập địa chỉ email hợp lệ.");
+                          setFormError(txt.errEmail);
                           return;
                         }
                         setFormError("");
@@ -1860,7 +2200,7 @@ export default function BookingPageClient() {
                         bg-[#c99a2c] text-white hover:bg-[#a77b1b] transition-all cursor-pointer shadow-md
                       "
                     >
-                      ĐẾN THANH TOÁN →
+                      {txt.proceedToPaymentBtn}
                     </button>
                   )}
 
@@ -1874,7 +2214,7 @@ export default function BookingPageClient() {
                         bg-[#c99a2c] text-white hover:bg-[#a77b1b] transition-all cursor-pointer shadow-md disabled:opacity-50
                       "
                     >
-                      {isSubmitting ? "Đang xử lý..." : "XÁC NHẬN ĐẶT PHÒNG ✓"}
+                      {isSubmitting ? txt.confirmingBooking : txt.confirmReservationBtn}
                     </button>
                   )}
                 </div>
@@ -1892,12 +2232,12 @@ export default function BookingPageClient() {
             <div className="space-y-1.5 pb-2 mb-2 border-b border-[#f1f3f5] font-sans text-xs">
               <div className="flex items-center justify-between text-[11px] text-[#6c757d]">
                 <span>
-                  {formatDisplayDate(checkIn)} – {formatDisplayDate(checkOut)} ({nights} đêm)
+                  {formatDisplayDate(checkIn)} – {formatDisplayDate(checkOut)} ({txt.nightsSuffix(nights)})
                 </span>
                 <span className="text-[10px] text-[#868e96]">
                   {totalRoomsCount > 0
-                    ? `${totalRoomsCount} phòng • ${adults + children} khách`
-                    : "Chưa chọn phòng"}
+                    ? `${txt.stayRooms(totalRoomsCount)} • ${txt.stayGuests(adults + children)}`
+                    : txt.mobileNoRoomSelected}
                 </span>
               </div>
               {selectedItems.length === 1 ? (
@@ -1917,7 +2257,7 @@ export default function BookingPageClient() {
                 </div>
               ) : (
                 <div className="text-[11px] text-[#adb5bd] italic">
-                  Vui lòng chọn số lượng phòng để tiếp tục
+                  {txt.mobileSelectRoomQty}
                 </div>
               )}
             </div>
@@ -1934,14 +2274,14 @@ export default function BookingPageClient() {
                   <div className="flex items-center gap-1.5 truncate">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#c99a2c] shrink-0" />
                     <span className="font-semibold text-[#1e2022] truncate">
-                      {selectedItems.length} loại phòng ({totalRoomsCount} phòng)
+                      {txt.mobileRoomTypesCount(selectedItems.length, totalRoomsCount)}
                     </span>
                     <span className="text-[10px] text-[#6c757d] shrink-0">
-                      • {nights} đêm
+                      • {txt.nightsSuffix(nights)}
                     </span>
                   </div>
                   <span className="text-[11px] text-[#c99a2c] font-semibold shrink-0 ml-2 flex items-center gap-0.5 group-hover:underline">
-                    Chi tiết ▾
+                    {txt.detailsBtn}
                   </span>
                 </button>
               ) : (
@@ -1949,14 +2289,14 @@ export default function BookingPageClient() {
                 <div className="space-y-1.5 max-h-44 overflow-y-auto">
                   <div className="flex items-center justify-between text-[11px] text-[#6c757d]">
                     <span>
-                      {formatDisplayDate(checkIn)} – {formatDisplayDate(checkOut)} ({nights} đêm)
+                      {formatDisplayDate(checkIn)} – {formatDisplayDate(checkOut)} ({txt.nightsSuffix(nights)})
                     </span>
                     <button
                       type="button"
                       onClick={() => setMobileSummaryOpen(false)}
                       className="text-[#c99a2c] font-semibold hover:underline text-[11px] flex items-center gap-0.5 cursor-pointer"
                     >
-                      Thu gọn ▴
+                      {txt.collapseBtn}
                     </button>
                   </div>
                   {selectedItems.map(({ room, qty, subtotal }) => (
@@ -1985,7 +2325,7 @@ export default function BookingPageClient() {
                 {formatPrice(totalPrice)}
               </span>
               <span className="text-[10px] text-[#6c757d] block">
-                {totalRoomsCount > 0 ? "Giá đã gồm tất cả thuế, phí" : "Chưa chọn phòng"}
+                {totalRoomsCount > 0 ? txt.mobileTaxIncluded : txt.mobileNoRoomSelected}
               </span>
             </div>
 
@@ -2004,7 +2344,7 @@ export default function BookingPageClient() {
                     shadow-xs cursor-pointer
                   "
                 >
-                  TIẾP TỤC →
+                  {txt.continueBtn}
                 </button>
               )}
 
@@ -2013,15 +2353,15 @@ export default function BookingPageClient() {
                   type="button"
                   onClick={() => {
                     if (!fullName.trim()) {
-                      setFormError("Vui lòng nhập họ và tên.");
+                      setFormError(txt.errName);
                       return;
                     }
                     if (!phone.trim()) {
-                      setFormError("Vui lòng nhập số điện thoại.");
+                      setFormError(txt.errPhone);
                       return;
                     }
                     if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-                      setFormError("Vui lòng nhập địa chỉ email hợp lệ.");
+                      setFormError(txt.errEmail);
                       return;
                     }
                     setFormError("");
@@ -2030,7 +2370,7 @@ export default function BookingPageClient() {
                   }}
                   className="px-6 py-2.5 rounded-xl bg-[#c99a2c] text-white font-sans text-xs uppercase font-bold hover:bg-[#a77b1b] shadow-xs cursor-pointer"
                 >
-                  THANH TOÁN →
+                  {txt.proceedToPaymentBtn}
                 </button>
               )}
 
@@ -2041,7 +2381,7 @@ export default function BookingPageClient() {
                   onClick={handleSubmitBooking}
                   className="px-6 py-2.5 rounded-xl bg-[#c99a2c] text-white font-sans text-xs uppercase font-bold hover:bg-[#a77b1b] disabled:opacity-50 shadow-xs cursor-pointer"
                 >
-                  {isSubmitting ? "Xử lý..." : "XÁC NHẬN ✓"}
+                  {isSubmitting ? txt.confirmingBooking : txt.confirmReservationBtn}
                 </button>
               )}
             </div>
@@ -2093,7 +2433,7 @@ export default function BookingPageClient() {
 
                 <div className="space-y-2 pt-2">
                   <h4 className="font-sans text-xs font-bold uppercase tracking-wider text-[#1e2022]">
-                    Tiện nghi đầy đủ
+                    {txt.modalFullAmenities}
                   </h4>
                   <ul className="grid grid-cols-2 gap-2 text-xs font-sans text-[#495057]">
                     {(ROOM_EXTRAS[previewRoom.meta?.key || "studio"]?.amenities || []).map(
