@@ -5,7 +5,7 @@ import AnimateInView from "@/components/ui/AnimateInView";
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "Contact SOHO Residence & Hotel in District 1, Ho Chi Minh City. Reach us via email, phone, WhatsApp, Zalo, or Telegram. 24/7 response.",
+    "Contact SOHO Residence & Hotel in District 1, Ho Chi Minh City. Reach us via email, phone, WhatsApp, Zalo, or Telegram. Dedicated response.",
   openGraph: {
     title: "Contact | SOHO Residence & Hotel",
     images: [{ url: "/images/hero_3.webp" }],

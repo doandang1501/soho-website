@@ -50,7 +50,7 @@
     "checkInNotice": "Check-in: from 14:00 (Guests arriving after 22:00 please notify us in advance)",
     "checkOutNotice": "Check-out: before 12:00",
     "receptionCall": "Upon arrival at the building lobby, please call our hotline directly. A SOHO staff member will come down within minutes to assist your check-in.",
-    "supportHotline": "24/7 Support Hotline:",
+    "supportHotline": "Support Hotline:",
     "close": "Done",
     "errors": {
       "CHECK_IN_REQUIRED": "Please select a check-in date.",
@@ -68,6 +68,16 @@
     "cta": "Explore Residences",
     "checkAvailability": "Check Availability",
     "scroll": "Scroll to discover"
+  },
+  "trustBanner": {
+    "bestPriceTitle": "Best Rate Guarantee",
+    "bestPriceDesc": "15% - 20% lower than OTAs",
+    "instantConfirmTitle": "Instant Confirmation",
+    "instantConfirmDesc": "Fast & guaranteed reservation",
+    "centralLocationTitle": "Central District 1",
+    "centralLocationDesc": "100 Co Giang, near Ben Thanh",
+    "privateAmenitiesTitle": "Private Amenities",
+    "privateAmenitiesDesc": "Kitchen, balcony & washer"
   },
   "rooms": {
     "eyebrow": "Serviced Apartments",

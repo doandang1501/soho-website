@@ -6,7 +6,7 @@ import AnimateInView from "@/components/ui/AnimateInView";
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "Learn about SOHO Residence & Hotel — a luxury boutique apartment-hotel in District 1, Ho Chi Minh City. Modern design, full amenities, and 24/7 hospitality.",
+    "Learn about SOHO Residence & Hotel — a luxury boutique apartment-hotel in District 1, Ho Chi Minh City. Modern design, full amenities, and dedicated hospitality.",
   openGraph: {
     title: "About SOHO Residence & Hotel",
     images: [{ url: "/images/about_2.jpg" }],
@@ -26,8 +26,8 @@ const VALUES = [
   },
   {
     icon:  "✦",
-    title: "Always Available",
-    body:  "Check-in 24/7, security 24/7. Whether you arrive at noon or 3 AM, we are ready to welcome you.",
+    title: "Dedicated Hospitality",
+    body:  "Building security 24/7, attentive front desk and staff support to ensure your stay in Saigon is effortless.",
   },
   {
     icon:  "✦",
@@ -77,8 +77,8 @@ export default async function AboutPage({
               </div>
               {/* Floating stat */}
               <div className="absolute -bottom-6 -right-6 bg-[#f8f9fa] border border-[#e9ecef] p-6 shadow-luxury">
-                <span className="block font-serif text-4xl text-[var(--color-gold)]">24/7</span>
-                <span className="block font-sans text-xs tracking-[0.15em] uppercase text-[#6c757d] mt-1">Check-in & Security</span>
+                <span className="block font-serif text-4xl text-[var(--color-gold)]">Q.1</span>
+                <span className="block font-sans text-xs tracking-[0.15em] uppercase text-[#6c757d] mt-1">100 Cô Giang, Saigon</span>
               </div>
             </div>
           </AnimateInView>

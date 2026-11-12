@@ -50,7 +50,7 @@
     "checkInNotice": "入住时间：14:00 起（22:00 之后抵达请提前告知）",
     "checkOutNotice": "退房时间：12:00 前",
     "receptionCall": "抵达大楼大堂时，请直接拨打酒店电话。SOHO 专职人员将在几分钟内下楼协助办理入住。",
-    "supportHotline": "24小时客服专线：",
+    "supportHotline": "客服热线：",
     "close": "完成",
     "errors": {
       "CHECK_IN_REQUIRED": "请选择入住日期。",
@@ -68,6 +68,16 @@
     "cta": "探索公寓房型",
     "checkAvailability": "查看空房",
     "scroll": "向下滚动探索"
+  },
+  "trustBanner": {
+    "bestPriceTitle": "最佳直订房价",
+    "bestPriceDesc": "比 OTA 平台优惠 15% - 20%",
+    "instantConfirmTitle": "即时预订确认",
+    "instantConfirmDesc": "直接锁定房源无忧入住",
+    "centralLocationTitle": "第一郡核心地段",
+    "centralLocationDesc": "Cô Giang 街100号，近滨城市场",
+    "privateAmenitiesTitle": "专属私密设施",
+    "privateAmenitiesDesc": "独立厨房、阳台与洗衣机"
   },
   "rooms": {
     "eyebrow": "服务式公寓",

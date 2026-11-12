@@ -50,7 +50,7 @@
     "checkInNotice": "Giờ nhận phòng: từ 14:00 (Khách đến sau 22:00 vui lòng thông báo trước)",
     "checkOutNotice": "Giờ trả phòng: trước 12:00",
     "receptionCall": "Khi đến sảnh tòa nhà, quý khách vui lòng gọi trực tiếp hotline. Nhân viên SOHO sẽ xuống hỗ trợ nhận phòng trong vài phút.",
-    "supportHotline": "Hotline hỗ trợ 24/7:",
+    "supportHotline": "Hotline hỗ trợ:",
     "close": "Hoàn Tất",
     "errors": {
       "CHECK_IN_REQUIRED": "Vui lòng chọn ngày nhận phòng.",
@@ -68,6 +68,16 @@
     "cta": "Khám Phá Căn Hộ",
     "checkAvailability": "Kiểm Tra Phòng Trống",
     "scroll": "Cuộn để khám phá"
+  },
+  "trustBanner": {
+    "bestPriceTitle": "Giá tốt nhất",
+    "bestPriceDesc": "Rẻ hơn OTA 15% - 20%",
+    "instantConfirmTitle": "Xác nhận tức thì",
+    "instantConfirmDesc": "Giữ phòng nhanh chóng",
+    "centralLocationTitle": "Vị trí trung tâm",
+    "centralLocationDesc": "100 Cô Giang, Quận 1",
+    "privateAmenitiesTitle": "Tiện nghi riêng tư",
+    "privateAmenitiesDesc": "Bếp, ban công & máy giặt"
   },
   "rooms": {
     "eyebrow": "Căn Hộ Dịch Vụ",
