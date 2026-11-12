@@ -93,6 +93,7 @@ export interface CustomerPayload {
   name: string;
   phone?: string;
   email?: string;
+  country?: string;
 }
 
 export interface CreateBookingParams {
@@ -107,6 +108,7 @@ export interface CreateBookingParams {
   estimatedPrice?: number;
   daysBreakdown?: DayBreakdown[];
   autoCancel?: boolean;
+  arrivalHour?: string;
 }
 
 function getAuthHeader(): string {
@@ -187,6 +189,7 @@ export async function createGoHostBooking(params: CreateBookingParams) {
     estimatedPrice,
     daysBreakdown,
     autoCancel = false,
+    arrivalHour,
   } = params;
 
   const url = `${GOHOST_CONFIG.baseUrl}/properties/${GOHOST_CONFIG.propertyId}/bookings`;
@@ -205,7 +208,7 @@ export async function createGoHostBooking(params: CreateBookingParams) {
     bookingRoomsPayload.days_breakdown = daysBreakdown;
   }
 
-  const payload = {
+  const payload: any = {
     checkin_date: checkIn,
     checkout_date: checkOut,
     source_name: GOHOST_CONFIG.bookingSource,
@@ -213,6 +216,7 @@ export async function createGoHostBooking(params: CreateBookingParams) {
       name: customer.name.trim(),
       phone: customer.phone ? customer.phone.trim() : null,
       email: customer.email ? customer.email.trim() : null,
+      country: customer.country ? customer.country.trim().toUpperCase() : null,
     },
     booking_rooms: [bookingRoomsPayload],
     occupancy_adults: adults,
@@ -222,6 +226,10 @@ export async function createGoHostBooking(params: CreateBookingParams) {
     currency: "VND",
     notes: notes ? notes.trim() : "Đặt phòng trực tiếp từ website SOHO (Thanh toán tại quầy)",
   };
+
+  if (arrivalHour) {
+    payload.arrival_hour = arrivalHour;
+  }
 
   const res = await fetch(url, {
     method: "POST",

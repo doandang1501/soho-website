@@ -255,6 +255,82 @@ const ROOM_EXTRAS: Record<
   },
 };
 
+// ── Country Dial Code Definitions ─────────────────────────────────────────────
+export interface CountryDialCode {
+  code: string; // ISO 3166-1 alpha-2 (VN, KR, US, ...)
+  nameVi: string;
+  nameEn: string;
+  dialCode: string;
+  numericDial: number;
+  flag: string;
+}
+
+// 10 thị trường khách du lịch hàng đầu đến Việt Nam (Tổng cục Du lịch Việt Nam)
+const TOP_TOURIST_COUNTRIES: CountryDialCode[] = [
+  { code: "VN", nameVi: "Việt Nam", nameEn: "Vietnam", dialCode: "+84", numericDial: 84, flag: "🇻🇳" },
+  { code: "KR", nameVi: "Hàn Quốc", nameEn: "South Korea", dialCode: "+82", numericDial: 82, flag: "🇰🇷" },
+  { code: "CN", nameVi: "Trung Quốc", nameEn: "China", dialCode: "+86", numericDial: 86, flag: "🇨🇳" },
+  { code: "TW", nameVi: "Đài Loan", nameEn: "Taiwan", dialCode: "+886", numericDial: 886, flag: "🇹🇼" },
+  { code: "US", nameVi: "Hoa Kỳ (USA)", nameEn: "United States", dialCode: "+1", numericDial: 1, flag: "🇺🇸" },
+  { code: "JP", nameVi: "Nhật Bản", nameEn: "Japan", dialCode: "+81", numericDial: 81, flag: "🇯🇵" },
+  { code: "MY", nameVi: "Malaysia", nameEn: "Malaysia", dialCode: "+60", numericDial: 60, flag: "🇲🇾" },
+  { code: "AU", nameVi: "Úc (Australia)", nameEn: "Australia", dialCode: "+61", numericDial: 61, flag: "🇦🇺" },
+  { code: "TH", nameVi: "Thái Lan", nameEn: "Thailand", dialCode: "+66", numericDial: 66, flag: "🇹🇭" },
+  { code: "IN", nameVi: "Ấn Độ", nameEn: "India", dialCode: "+91", numericDial: 91, flag: "🇮🇳" },
+];
+
+// Từ vị trí 11 trở đi: Xếp hạng theo số mã vùng (numeric dial code tăng dần)
+const OTHER_COUNTRIES: CountryDialCode[] = [
+  { code: "CA", nameVi: "Canada", nameEn: "Canada", dialCode: "+1", numericDial: 1, flag: "🇨🇦" },
+  { code: "RU", nameVi: "Nga", nameEn: "Russia", dialCode: "+7", numericDial: 7, flag: "🇷🇺" },
+  { code: "KZ", nameVi: "Kazakhstan", nameEn: "Kazakhstan", dialCode: "+7", numericDial: 7, flag: "🇰🇿" },
+  { code: "EG", nameVi: "Ai Cập", nameEn: "Egypt", dialCode: "+20", numericDial: 20, flag: "🇪🇬" },
+  { code: "ZA", nameVi: "Nam Phi", nameEn: "South Africa", dialCode: "+27", numericDial: 27, flag: "🇿🇦" },
+  { code: "GR", nameVi: "Hy Lạp", nameEn: "Greece", dialCode: "+30", numericDial: 30, flag: "🇬🇷" },
+  { code: "NL", nameVi: "Hà Lan", nameEn: "Netherlands", dialCode: "+31", numericDial: 31, flag: "🇳🇱" },
+  { code: "BE", nameVi: "Bỉ", nameEn: "Belgium", dialCode: "+32", numericDial: 32, flag: "🇧🇪" },
+  { code: "FR", nameVi: "Pháp", nameEn: "France", dialCode: "+33", numericDial: 33, flag: "🇫🇷" },
+  { code: "ES", nameVi: "Tây Ban Nha", nameEn: "Spain", dialCode: "+34", numericDial: 34, flag: "🇪🇸" },
+  { code: "PT", nameVi: "Bồ Đào Nha", nameEn: "Portugal", dialCode: "+351", numericDial: 351, flag: "🇵🇹" },
+  { code: "IE", nameVi: "Ireland", nameEn: "Ireland", dialCode: "+353", numericDial: 353, flag: "🇮🇪" },
+  { code: "HU", nameVi: "Hungary", nameEn: "Hungary", dialCode: "+36", numericDial: 36, flag: "🇭🇺" },
+  { code: "IT", nameVi: "Ý (Italy)", nameEn: "Italy", dialCode: "+39", numericDial: 39, flag: "🇮🇹" },
+  { code: "RO", nameVi: "Romania", nameEn: "Romania", dialCode: "+40", numericDial: 40, flag: "🇷🇴" },
+  { code: "CH", nameVi: "Thụy Sĩ", nameEn: "Switzerland", dialCode: "+41", numericDial: 41, flag: "🇨🇭" },
+  { code: "AT", nameVi: "Áo", nameEn: "Austria", dialCode: "+43", numericDial: 43, flag: "🇦🇹" },
+  { code: "GB", nameVi: "Vương quốc Anh", nameEn: "United Kingdom", dialCode: "+44", numericDial: 44, flag: "🇬🇧" },
+  { code: "DK", nameVi: "Đan Mạch", nameEn: "Denmark", dialCode: "+45", numericDial: 45, flag: "🇩🇰" },
+  { code: "SE", nameVi: "Thụy Điển", nameEn: "Sweden", dialCode: "+46", numericDial: 46, flag: "🇸🇪" },
+  { code: "NO", nameVi: "Na Uy", nameEn: "Norway", dialCode: "+47", numericDial: 47, flag: "🇳🇴" },
+  { code: "PL", nameVi: "Ba Lan", nameEn: "Poland", dialCode: "+48", numericDial: 48, flag: "🇵🇱" },
+  { code: "DE", nameVi: "Đức", nameEn: "Germany", dialCode: "+49", numericDial: 49, flag: "🇩🇪" },
+  { code: "MX", nameVi: "Mexico", nameEn: "Mexico", dialCode: "+52", numericDial: 52, flag: "🇲🇽" },
+  { code: "BR", nameVi: "Brazil", nameEn: "Brazil", dialCode: "+55", numericDial: 55, flag: "🇧🇷" },
+  { code: "ID", nameVi: "Indonesia", nameEn: "Indonesia", dialCode: "+62", numericDial: 62, flag: "🇮🇩" },
+  { code: "PH", nameVi: "Philippines", nameEn: "Philippines", dialCode: "+63", numericDial: 63, flag: "🇵🇭" },
+  { code: "NZ", nameVi: "New Zealand", nameEn: "New Zealand", dialCode: "+64", numericDial: 64, flag: "🇳🇿" },
+  { code: "SG", nameVi: "Singapore", nameEn: "Singapore", dialCode: "+65", numericDial: 65, flag: "🇸🇬" },
+  { code: "TR", nameVi: "Thổ Nhĩ Kỳ", nameEn: "Turkey", dialCode: "+90", numericDial: 90, flag: "🇹🇷" },
+  { code: "PK", nameVi: "Pakistan", nameEn: "Pakistan", dialCode: "+92", numericDial: 92, flag: "🇵🇰" },
+  { code: "MM", nameVi: "Myanmar", nameEn: "Myanmar", dialCode: "+95", numericDial: 95, flag: "🇲🇲" },
+  { code: "HK", nameVi: "Hồng Kông", nameEn: "Hong Kong", dialCode: "+852", numericDial: 852, flag: "🇭🇰" },
+  { code: "MO", nameVi: "Ma-cao", nameEn: "Macau", dialCode: "+853", numericDial: 853, flag: "🇲🇴" },
+  { code: "KH", nameVi: "Campuchia", nameEn: "Cambodia", dialCode: "+855", numericDial: 855, flag: "🇰🇭" },
+  { code: "LA", nameVi: "Lào", nameEn: "Laos", dialCode: "+856", numericDial: 856, flag: "🇱🇦" },
+  { code: "BD", nameVi: "Bangladesh", nameEn: "Bangladesh", dialCode: "+880", numericDial: 880, flag: "🇧🇩" },
+  { code: "AE", nameVi: "UAE", nameEn: "United Arab Emirates", dialCode: "+971", numericDial: 971, flag: "🇦🇪" },
+  { code: "IL", nameVi: "Israel", nameEn: "Israel", dialCode: "+972", numericDial: 972, flag: "🇮🇱" },
+  { code: "QA", nameVi: "Qatar", nameEn: "Qatar", dialCode: "+974", numericDial: 974, flag: "🇶🇦" },
+].sort((a, b) => a.numericDial - b.numericDial);
+
+const ALL_COUNTRY_DIAL_CODES: CountryDialCode[] = [
+  ...TOP_TOURIST_COUNTRIES,
+  ...OTHER_COUNTRIES,
+];
+
+const removeAccents = (str: string) =>
+  str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
 export default function BookingPageClient() {
   const t = useTranslations("booking");
   const locale = useLocale();
@@ -316,8 +392,59 @@ export default function BookingPageClient() {
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [notes, setNotes] = useState("");
   const [formError, setFormError] = useState("");
+
+  // Country dial code combobox state
+  const [selectedCountry, setSelectedCountry] = useState<CountryDialCode>(TOP_TOURIST_COUNTRIES[0]);
+  const [countrySearch, setCountrySearch] = useState<string>("+84");
+  const [countryDropdownOpen, setCountryDropdownOpen] = useState(false);
+  const countryComboboxRef = useRef<HTMLDivElement>(null);
+
+  // Estimated arrival time: 15, 30, or 60 minutes
+  const [arrivalMinutes, setArrivalMinutes] = useState<number>(30);
+
+  // Close country dropdown on click outside
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (countryComboboxRef.current && !countryComboboxRef.current.contains(e.target as Node)) {
+        setCountryDropdownOpen(false);
+        setCountrySearch(selectedCountry.dialCode);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [selectedCountry]);
+
+  const filteredCountries = useMemo(() => {
+    const q = removeAccents(countrySearch.trim());
+    if (!q || q === selectedCountry.dialCode.toLowerCase()) {
+      return ALL_COUNTRY_DIAL_CODES;
+    }
+    return ALL_COUNTRY_DIAL_CODES.filter((c) => {
+      const nameVi = removeAccents(c.nameVi);
+      const nameEn = removeAccents(c.nameEn);
+      const code = c.code.toLowerCase();
+      const dial = c.dialCode.replace("+", "");
+      const cleanQ = q.replace("+", "");
+      return (
+        nameVi.includes(q) ||
+        nameEn.includes(q) ||
+        code.includes(q) ||
+        dial.includes(cleanQ)
+      );
+    });
+  }, [countrySearch, selectedCountry]);
+
+  const formatEstimatedTime = (mins: number) => {
+    const d = new Date(Date.now() + mins * 60 * 1000);
+    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  };
+
+  const handleSelectCountry = (c: CountryDialCode) => {
+    setSelectedCountry(c);
+    setCountrySearch(c.dialCode);
+    setCountryDropdownOpen(false);
+  };
 
   // Payment state
   const [paymentMethod, setPaymentMethod] = useState<"wise" | "zelle" | null>(null);
@@ -479,6 +606,11 @@ export default function BookingPageClient() {
       setCurrentStep(2);
       return;
     }
+    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setFormError("Vui lòng nhập địa chỉ email hợp lệ.");
+      setCurrentStep(2);
+      return;
+    }
     if (!paymentMethod) {
       setFormError("Vui lòng chọn phương thức thanh toán (Wise hoặc Zelle).");
       return;
@@ -495,12 +627,21 @@ export default function BookingPageClient() {
         .map((it) => `${it.room.meta?.nameVi || it.room.title} (x${it.qty})`)
         .join(", ");
 
+      const now = new Date();
+      const arrivalDate = new Date(now.getTime() + arrivalMinutes * 60 * 1000);
+      const arrivalHour =
+        String(arrivalDate.getHours()).padStart(2, "0") +
+        ":" +
+        String(arrivalDate.getMinutes()).padStart(2, "0");
+
+      const arrivalNote = `[Dự kiến đến: +${arrivalMinutes} phút (~${arrivalHour})]`;
+
       const paymentNote =
         paymentMethod === "wise"
           ? `[Phương thức TT: Wise (${selectedCurrency})]`
           : `[Phương thức TT: Zelle (USD)]`;
 
-      const fullNotes = [notes.trim(), `[Phòng: ${roomSummaryNote}]`, paymentNote]
+      const fullNotes = [`[Phòng: ${roomSummaryNote}]`, arrivalNote, paymentNote]
         .filter(Boolean)
         .join(" - ");
 
@@ -511,10 +652,12 @@ export default function BookingPageClient() {
         ratePlanId: ratePlan?.id,
         adults,
         children,
+        arrivalHour,
         customer: {
           name: fullName.trim(),
-          phone: phone.trim(),
-          email: email.trim() || undefined,
+          phone: `${selectedCountry.dialCode} ${phone.trim()}`,
+          email: email.trim(),
+          country: selectedCountry.code,
         },
         notes: fullNotes,
         estimatedPrice: totalPrice,
@@ -683,7 +826,19 @@ export default function BookingPageClient() {
               <div className="flex justify-between py-1 border-b border-[#e9ecef]">
                 <span className="text-[#6c757d]">Khách hàng:</span>
                 <span className="font-semibold text-[#1e2022]">
-                  {fullName} ({phone})
+                  {fullName} ({selectedCountry.dialCode} {phone})
+                </span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-[#e9ecef]">
+                <span className="text-[#6c757d]">Email xác nhận:</span>
+                <span className="font-semibold text-[#1e2022]">
+                  {email}
+                </span>
+              </div>
+              <div className="flex justify-between py-1 border-b border-[#e9ecef]">
+                <span className="text-[#6c757d]">Thời gian đến dự kiến:</span>
+                <span className="font-semibold text-[#1e2022]">
+                  {arrivalMinutes} phút nữa (khoảng {formatEstimatedTime(arrivalMinutes)})
                 </span>
               </div>
               <div className="flex justify-between py-1 border-b border-[#e9ecef]">
@@ -1070,6 +1225,7 @@ export default function BookingPageClient() {
                     )}
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {/* Họ và tên */}
                       <div>
                         <label className="block font-sans text-xs text-[#6c757d] mb-1.5 font-medium">
                           Họ và tên *
@@ -1084,45 +1240,130 @@ export default function BookingPageClient() {
                         />
                       </div>
 
+                      {/* Số điện thoại kèm Combobox Mã vùng */}
                       <div>
                         <label className="block font-sans text-xs text-[#6c757d] mb-1.5 font-medium">
                           Số điện thoại *
                         </label>
-                        <input
-                          type="tel"
-                          required
-                          value={phone}
-                          onChange={(e) => setPhone(e.target.value)}
-                          placeholder="0912 345 678"
-                          className="w-full bg-[#f8f9fa] border border-[#e9ecef] rounded-xl text-[#1e2022] px-3.5 py-2.5 font-sans text-sm focus:border-[#c99a2c] focus:outline-none"
-                        />
+                        <div className="flex items-center gap-2">
+                          {/* Searchable Dial Code Combobox */}
+                          <div className="relative w-36 sm:w-44 shrink-0" ref={countryComboboxRef}>
+                            <div className="relative flex items-center">
+                              <span className="absolute left-2.5 text-base pointer-events-none select-none">
+                                {selectedCountry.flag}
+                              </span>
+                              <input
+                                type="text"
+                                value={countrySearch}
+                                onFocus={() => {
+                                  setCountryDropdownOpen(true);
+                                  setCountrySearch("");
+                                }}
+                                onChange={(e) => {
+                                  setCountrySearch(e.target.value);
+                                  if (!countryDropdownOpen) setCountryDropdownOpen(true);
+                                }}
+                                placeholder="+84"
+                                className="w-full bg-[#f8f9fa] border border-[#e9ecef] rounded-xl text-[#1e2022] pl-8 pr-6 py-2.5 font-sans text-sm font-semibold focus:border-[#c99a2c] focus:outline-none"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => setCountryDropdownOpen((v) => !v)}
+                                className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[#6c757d] cursor-pointer"
+                              >
+                                {countryDropdownOpen ? "▲" : "▼"}
+                              </button>
+                            </div>
+
+                            {/* Dropdown suggestions */}
+                            {countryDropdownOpen && (
+                              <div className="absolute left-0 top-full mt-1.5 w-64 max-h-56 overflow-y-auto bg-white border border-[#e9ecef] rounded-xl shadow-xl z-50 py-1 divide-y divide-[#f8f9fa]">
+                                {filteredCountries.length > 0 ? (
+                                  filteredCountries.map((c, idx) => {
+                                    const isSelected = c.code === selectedCountry.code;
+                                    return (
+                                      <button
+                                        key={`${c.code}-${c.dialCode}-${idx}`}
+                                        type="button"
+                                        onClick={() => handleSelectCountry(c)}
+                                        className={`w-full px-3 py-2 text-left flex items-center justify-between text-xs font-sans hover:bg-[#fbf9f5] transition-colors cursor-pointer ${
+                                          isSelected ? "bg-[#fbf9f5] font-bold text-[#c99a2c]" : "text-[#1e2022]"
+                                        }`}
+                                      >
+                                        <div className="flex items-center gap-2 truncate">
+                                          <span className="text-sm shrink-0">{c.flag}</span>
+                                          <span className="truncate">{locale === "vi" ? c.nameVi : c.nameEn}</span>
+                                          <span className="text-[10px] text-[#868e96] shrink-0 font-mono">({c.code})</span>
+                                        </div>
+                                        <span className="font-semibold text-[#6c757d] shrink-0 ml-2 font-mono">
+                                          {c.dialCode}
+                                        </span>
+                                      </button>
+                                    );
+                                  })
+                                ) : (
+                                  <div className="px-3 py-3 text-xs text-center text-[#adb5bd] font-sans">
+                                    Không tìm thấy quốc gia
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Ô nhập số điện thoại */}
+                          <div className="flex-1">
+                            <input
+                              type="tel"
+                              required
+                              value={phone}
+                              onChange={(e) => setPhone(e.target.value)}
+                              placeholder="0912 345 678"
+                              className="w-full bg-[#f8f9fa] border border-[#e9ecef] rounded-xl text-[#1e2022] px-3.5 py-2.5 font-sans text-sm focus:border-[#c99a2c] focus:outline-none"
+                            />
+                          </div>
+                        </div>
                       </div>
                     </div>
 
-                    <div>
-                      <label className="block font-sans text-xs text-[#6c757d] mb-1.5 font-medium">
-                        Email liên hệ (tuỳ chọn)
-                      </label>
-                      <input
-                        type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="email@example.com"
-                        className="w-full bg-[#f8f9fa] border border-[#e9ecef] rounded-xl text-[#1e2022] px-3.5 py-2.5 font-sans text-sm focus:border-[#c99a2c] focus:outline-none"
-                      />
-                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {/* Email liên hệ (Bắt buộc) */}
+                      <div>
+                        <label className="block font-sans text-xs text-[#6c757d] mb-1.5 font-medium">
+                          Email liên hệ *
+                        </label>
+                        <input
+                          type="email"
+                          required
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          placeholder="email@example.com"
+                          className="w-full bg-[#f8f9fa] border border-[#e9ecef] rounded-xl text-[#1e2022] px-3.5 py-2.5 font-sans text-sm focus:border-[#c99a2c] focus:outline-none"
+                        />
+                      </div>
 
-                    <div>
-                      <label className="block font-sans text-xs text-[#6c757d] mb-1.5 font-medium">
-                        Yêu cầu đặc biệt
-                      </label>
-                      <textarea
-                        rows={3}
-                        value={notes}
-                        onChange={(e) => setNotes(e.target.value)}
-                        placeholder="Giờ dự kiến đến, yêu cầu chuẩn bị thêm giường hoặc đón tiếp..."
-                        className="w-full bg-[#f8f9fa] border border-[#e9ecef] rounded-xl text-[#1e2022] px-3.5 py-2.5 font-sans text-sm focus:border-[#c99a2c] focus:outline-none resize-none"
-                      />
+                      {/* Thời gian đến dự kiến */}
+                      <div>
+                        <label className="block font-sans text-xs text-[#6c757d] mb-1.5 font-medium">
+                          Thời gian đến dự kiến *
+                        </label>
+                        <div className="relative">
+                          <select
+                            value={arrivalMinutes}
+                            onChange={(e) => setArrivalMinutes(Number(e.target.value))}
+                            className="w-full bg-[#f8f9fa] border border-[#e9ecef] rounded-xl text-[#1e2022] px-3.5 py-2.5 font-sans text-sm focus:border-[#c99a2c] focus:outline-none cursor-pointer appearance-none pr-10"
+                          >
+                            <option value={15}>15 phút (Khoảng {formatEstimatedTime(15)})</option>
+                            <option value={30}>30 phút (Khoảng {formatEstimatedTime(30)})</option>
+                            <option value={60}>60 phút (Khoảng {formatEstimatedTime(60)})</option>
+                          </select>
+                          <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-xs text-[#6c757d]">
+                            ▼
+                          </div>
+                        </div>
+                        <p className="text-[11px] text-[#868e96] mt-1 font-sans">
+                          Lễ tân sẽ chuẩn bị phòng và đón tiếp quý khách đúng thời gian này.
+                        </p>
+                      </div>
                     </div>
 
                     <div className="flex items-center justify-between pt-4 border-t border-[#e9ecef]">
@@ -1143,6 +1384,10 @@ export default function BookingPageClient() {
                           }
                           if (!phone.trim()) {
                             setFormError("Vui lòng nhập số điện thoại.");
+                            return;
+                          }
+                          if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+                            setFormError("Vui lòng nhập địa chỉ email hợp lệ.");
                             return;
                           }
                           setFormError("");
@@ -1588,8 +1833,16 @@ export default function BookingPageClient() {
                     <button
                       type="button"
                       onClick={() => {
-                        if (!fullName.trim() || !phone.trim()) {
-                          setFormError("Vui lòng điền họ tên và số điện thoại.");
+                        if (!fullName.trim()) {
+                          setFormError("Vui lòng nhập họ và tên.");
+                          return;
+                        }
+                        if (!phone.trim()) {
+                          setFormError("Vui lòng nhập số điện thoại.");
+                          return;
+                        }
+                        if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+                          setFormError("Vui lòng nhập địa chỉ email hợp lệ.");
                           return;
                         }
                         setFormError("");
@@ -1753,8 +2006,16 @@ export default function BookingPageClient() {
                 <button
                   type="button"
                   onClick={() => {
-                    if (!fullName.trim() || !phone.trim()) {
-                      setFormError("Vui lòng điền họ tên và số điện thoại.");
+                    if (!fullName.trim()) {
+                      setFormError("Vui lòng nhập họ và tên.");
+                      return;
+                    }
+                    if (!phone.trim()) {
+                      setFormError("Vui lòng nhập số điện thoại.");
+                      return;
+                    }
+                    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+                      setFormError("Vui lòng nhập địa chỉ email hợp lệ.");
                       return;
                     }
                     setFormError("");

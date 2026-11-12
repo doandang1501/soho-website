@@ -16,6 +16,7 @@ export async function POST(request: NextRequest) {
       estimatedPrice,
       daysBreakdown,
       autoCancel,
+      arrivalHour,
     } = body;
 
     if (!checkIn || !checkOut) {
@@ -39,9 +40,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!customer?.phone && !customer?.email) {
+    if (!customer?.phone || !customer.phone.trim()) {
       return NextResponse.json(
-        { success: false, error: "Vui lòng cung cấp ít nhất số điện thoại hoặc email liên hệ." },
+        { success: false, error: "Vui lòng cung cấp số điện thoại liên hệ." },
+        { status: 400 }
+      );
+    }
+
+    if (!customer?.email || !customer.email.trim()) {
+      return NextResponse.json(
+        { success: false, error: "Vui lòng cung cấp địa chỉ email liên hệ." },
         { status: 400 }
       );
     }
@@ -58,6 +66,7 @@ export async function POST(request: NextRequest) {
       estimatedPrice,
       daysBreakdown,
       autoCancel: autoCancel ?? false,
+      arrivalHour,
     });
 
     return NextResponse.json({
