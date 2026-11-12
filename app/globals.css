@@ -162,3 +162,11 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
 input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+
+/* ── Hide Next.js Dev Tools Indicator in development ──────────────────────── */
+nextjs-portal,
+[data-nextjs-dev-tools-button],
+#nextjs-dev-tools-indicator,
+div[data-nextjs-toast] {
+  display: none !important;
+}

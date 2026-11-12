@@ -4,6 +4,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./i18n.ts");
 
 const nextConfig: NextConfig = {
+  devIndicators: false, // Tắt dev indicator (chấm đen Next.js góc trái dưới màn hình trong môi trường dev)
   poweredByHeader: false, // Security: Tắt header X-Powered-By
   images: {
     formats: ["image/avif", "image/webp"],
