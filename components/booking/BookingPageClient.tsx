@@ -547,7 +547,7 @@ export default function BookingPageClient() {
     : tomorrow;
 
   return (
-    <div className="min-h-screen bg-[#fcfcfd] text-[#1e2022] pt-20 pb-28 lg:pb-20">
+    <div className="min-h-screen bg-[#fcfcfd] text-[#1e2022] pt-20 pb-36 sm:pb-40 lg:pb-20">
       {/* ── Top Hero Title Banner (The Bok Phú Quốc Style) ────────────────── */}
       <section className="bg-gradient-to-r from-[#191b1d] via-[#23272a] to-[#191b1d] text-white py-10 md:py-14 px-5 sm:px-8 border-b border-[#343a40]">
         <div className="max-w-7xl mx-auto text-center md:text-left">
@@ -1621,25 +1621,109 @@ export default function BookingPageClient() {
         )}
       </div>
 
-      {/* ── MOBILE STICKY BOTTOM BAR (Fits mobile screen per instruction) ── */}
+      {/* ── MOBILE STICKY BOTTOM BAR (Locked in place while scrolling) ── */}
       {currentStep < 4 && (
-        <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#e9ecef] px-4 py-3 shadow-[0_-4px_20px_rgba(0,0,0,0.1)]">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <button
-                type="button"
-                onClick={() => setMobileSummaryOpen((v) => !v)}
-                className="flex items-center gap-1.5 text-left font-sans cursor-pointer"
-              >
-                <div>
-                  <span className="font-serif text-base sm:text-lg font-bold text-[#c99a2c] block leading-tight">
-                    {formatPrice(totalPrice)}
-                  </span>
-                  <span className="text-[10px] text-[#6c757d] block">
-                    {totalRoomsCount} phòng • {nights} đêm ▲
+        <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/98 backdrop-blur-md border-t border-[#e9ecef] px-4 py-2.5 shadow-[0_-4px_25px_rgba(0,0,0,0.12)]">
+          {/* CASE 1: <= 1 room type (0 rooms or exactly 1 room type) -> No dropdown, show full info directly */}
+          {selectedItems.length <= 1 ? (
+            <div className="space-y-1.5 pb-2 mb-2 border-b border-[#f1f3f5] font-sans text-xs">
+              <div className="flex items-center justify-between text-[11px] text-[#6c757d]">
+                <span>
+                  {formatDisplayDate(checkIn)} – {formatDisplayDate(checkOut)} ({nights} đêm)
+                </span>
+                <span className="text-[10px] text-[#868e96]">
+                  {totalRoomsCount > 0
+                    ? `${totalRoomsCount} phòng • ${adults + children} khách`
+                    : "Chưa chọn phòng"}
+                </span>
+              </div>
+              {selectedItems.length === 1 ? (
+                <div className="flex items-center justify-between text-xs font-sans">
+                  <div className="flex items-center gap-1.5 truncate">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#c99a2c] shrink-0" />
+                    <span className="font-semibold text-[#1e2022] truncate">
+                      {locale === "vi" ? selectedItems[0].room.meta?.nameVi : selectedItems[0].room.title}
+                    </span>
+                    <span className="text-[#6c757d] shrink-0 font-medium">
+                      (x{selectedItems[0].qty})
+                    </span>
+                  </div>
+                  <span className="font-bold text-[#c99a2c] shrink-0 ml-2">
+                    {formatPrice(selectedItems[0].subtotal)}
                   </span>
                 </div>
-              </button>
+              ) : (
+                <div className="text-[11px] text-[#adb5bd] italic">
+                  Vui lòng chọn số lượng phòng để tiếp tục
+                </div>
+              )}
+            </div>
+          ) : (
+            /* CASE 2: >= 2 different room types -> Collapsible to save space, expand on click */
+            <div className="pb-1.5 mb-2 border-b border-[#f1f3f5] font-sans">
+              {!mobileSummaryOpen ? (
+                /* Collapsed header with dropdown trigger */
+                <button
+                  type="button"
+                  onClick={() => setMobileSummaryOpen(true)}
+                  className="w-full flex items-center justify-between text-xs text-left cursor-pointer group py-0.5"
+                >
+                  <div className="flex items-center gap-1.5 truncate">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#c99a2c] shrink-0" />
+                    <span className="font-semibold text-[#1e2022] truncate">
+                      {selectedItems.length} loại phòng ({totalRoomsCount} phòng)
+                    </span>
+                    <span className="text-[10px] text-[#6c757d] shrink-0">
+                      • {nights} đêm
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-[#c99a2c] font-semibold shrink-0 ml-2 flex items-center gap-0.5 group-hover:underline">
+                    Chi tiết ▾
+                  </span>
+                </button>
+              ) : (
+                /* Expanded list showing all room types */
+                <div className="space-y-1.5 max-h-44 overflow-y-auto">
+                  <div className="flex items-center justify-between text-[11px] text-[#6c757d]">
+                    <span>
+                      {formatDisplayDate(checkIn)} – {formatDisplayDate(checkOut)} ({nights} đêm)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setMobileSummaryOpen(false)}
+                      className="text-[#c99a2c] font-semibold hover:underline text-[11px] flex items-center gap-0.5 cursor-pointer"
+                    >
+                      Thu gọn ▴
+                    </button>
+                  </div>
+                  {selectedItems.map(({ room, qty, subtotal }) => (
+                    <div key={room.id} className="flex items-center justify-between text-xs py-0.5">
+                      <div className="flex items-center gap-1.5 truncate">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#c99a2c] shrink-0" />
+                        <span className="font-medium text-[#1e2022] truncate">
+                          {locale === "vi" ? room.meta?.nameVi : room.title}
+                        </span>
+                        <span className="text-[#6c757d] shrink-0">(x{qty})</span>
+                      </div>
+                      <span className="font-semibold text-[#c99a2c] shrink-0 ml-2">
+                        {formatPrice(subtotal)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Action row (Total Price + Stepper CTA Button) */}
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <span className="font-serif text-base sm:text-lg font-bold text-[#c99a2c] block leading-tight">
+                {formatPrice(totalPrice)}
+              </span>
+              <span className="text-[10px] text-[#6c757d] block">
+                {totalRoomsCount > 0 ? "Giá đã gồm tất cả thuế, phí" : "Chưa chọn phòng"}
+              </span>
             </div>
 
             <div>
@@ -1654,6 +1738,7 @@ export default function BookingPageClient() {
                   className="
                     px-6 py-2.5 rounded-xl bg-[#c99a2c] text-white font-sans text-xs uppercase font-bold
                     hover:bg-[#a77b1b] transition-all disabled:bg-[#dee2e6] disabled:text-[#adb5bd]
+                    shadow-xs cursor-pointer
                   "
                 >
                   TIẾP TỤC →
@@ -1672,7 +1757,7 @@ export default function BookingPageClient() {
                     setCurrentStep(3);
                     window.scrollTo({ top: 0, behavior: "smooth" });
                   }}
-                  className="px-6 py-2.5 rounded-xl bg-[#c99a2c] text-white font-sans text-xs uppercase font-bold hover:bg-[#a77b1b]"
+                  className="px-6 py-2.5 rounded-xl bg-[#c99a2c] text-white font-sans text-xs uppercase font-bold hover:bg-[#a77b1b] shadow-xs cursor-pointer"
                 >
                   THANH TOÁN →
                 </button>
@@ -1683,38 +1768,13 @@ export default function BookingPageClient() {
                   type="button"
                   disabled={isSubmitting}
                   onClick={handleSubmitBooking}
-                  className="px-6 py-2.5 rounded-xl bg-[#c99a2c] text-white font-sans text-xs uppercase font-bold hover:bg-[#a77b1b] disabled:opacity-50"
+                  className="px-6 py-2.5 rounded-xl bg-[#c99a2c] text-white font-sans text-xs uppercase font-bold hover:bg-[#a77b1b] disabled:opacity-50 shadow-xs cursor-pointer"
                 >
                   {isSubmitting ? "Xử lý..." : "XÁC NHẬN ✓"}
                 </button>
               )}
             </div>
           </div>
-
-          {/* Mobile expandable drawer summary */}
-          <AnimatePresence>
-            {mobileSummaryOpen && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                className="overflow-hidden border-t border-[#e9ecef] mt-3 pt-3 space-y-2 font-sans text-xs"
-              >
-                <div className="flex justify-between text-[#6c757d]">
-                  <span>Thời gian lưu trú:</span>
-                  <span className="font-semibold text-[#1e2022]">
-                    {formatDisplayDate(checkIn)} → {formatDisplayDate(checkOut)}
-                  </span>
-                </div>
-                {selectedItems.map(({ room, qty, subtotal }) => (
-                  <div key={room.id} className="flex justify-between py-1 border-t border-[#f1f3f5]">
-                    <span>{locale === "vi" ? room.meta?.nameVi : room.title} (x{qty})</span>
-                    <span className="font-semibold text-[#c99a2c]">{formatPrice(subtotal)}</span>
-                  </div>
-                ))}
-              </motion.div>
-            )}
-          </AnimatePresence>
         </div>
       )}
 
