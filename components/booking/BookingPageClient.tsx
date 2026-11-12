@@ -185,6 +185,12 @@ function CurrencyFlag({ code }: { code: string }) {
 }
 
 // ── Default Room Specs Info ───────────────────────────────────────────────────
+const DEFAULT_HIGHLIGHTED_AMENITIES: Record<string, string[]> = {
+  vi: ["Có ban công", "Có bếp", "Có máy giặt", "Có WiFi"],
+  en: ["Private balcony", "Kitchen", "Washing machine", "Free WiFi"],
+  zh: ["有阳台", "有厨房", "有洗衣机", "有WiFi"],
+};
+
 const ROOM_EXTRAS: Record<
   string,
   {
@@ -902,26 +908,24 @@ export default function BookingPageClient() {
                                     {/* Quick Amenities Checklist */}
                                     <div className="border-t border-[#e9ecef] pt-2.5">
                                       <span className="font-sans text-[10px] uppercase font-bold tracking-wider text-[#6c757d] block mb-1.5">
-                                        Tiện ích nổi bật
+                                        {locale === "en"
+                                          ? "Highlights"
+                                          : locale === "zh"
+                                          ? "核心设施"
+                                          : "Tiện ích nổi bật"}
                                       </span>
                                       <ul className="space-y-1 text-[11px] font-sans text-[#495057]">
-                                        {extra.amenities.slice(0, 4).map((am, i) => (
-                                          <li key={i} className="flex items-center gap-1.5">
-                                            <span className="text-emerald-600 font-bold">✓</span>
-                                            <span>{am}</span>
-                                          </li>
-                                        ))}
+                                        {(DEFAULT_HIGHLIGHTED_AMENITIES[locale] || DEFAULT_HIGHLIGHTED_AMENITIES.vi).map(
+                                          (am, i) => (
+                                            <li key={i} className="flex items-center gap-1.5">
+                                              <span className="text-emerald-600 font-bold">✓</span>
+                                              <span>{am}</span>
+                                            </li>
+                                          )
+                                        )}
                                       </ul>
                                     </div>
                                   </div>
-
-                                  <button
-                                    type="button"
-                                    onClick={() => setPreviewRoom(room)}
-                                    className="mt-4 w-full py-1.5 rounded-lg border border-[#dee2e6] bg-white text-[#495057] hover:border-[#c99a2c] hover:text-[#c99a2c] text-xs font-sans font-medium transition-colors cursor-pointer text-center"
-                                  >
-                                    Xem thêm thông tin
-                                  </button>
                                 </div>
 
                                 {/* ── Cột giữa thẻ phòng: Tiêu đề & Bảng Gói Giá (The Bok clone) ── */}
