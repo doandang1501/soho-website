@@ -838,7 +838,7 @@ export default function BookingPageClient() {
               <div className="flex justify-between py-1 border-b border-[#e9ecef]">
                 <span className="text-[#6c757d]">Thời gian đến dự kiến:</span>
                 <span className="font-semibold text-[#1e2022]">
-                  {arrivalMinutes} phút nữa (khoảng {formatEstimatedTime(arrivalMinutes)})
+                  {arrivalMinutes} phút
                 </span>
               </div>
               <div className="flex justify-between py-1 border-b border-[#e9ecef]">
@@ -1352,9 +1352,15 @@ export default function BookingPageClient() {
                             onChange={(e) => setArrivalMinutes(Number(e.target.value))}
                             className="w-full bg-[#f8f9fa] border border-[#e9ecef] rounded-xl text-[#1e2022] px-3.5 py-2.5 font-sans text-sm focus:border-[#c99a2c] focus:outline-none cursor-pointer appearance-none pr-10"
                           >
-                            <option value={15}>15 phút (Khoảng {formatEstimatedTime(15)})</option>
-                            <option value={30}>30 phút (Khoảng {formatEstimatedTime(30)})</option>
-                            <option value={60}>60 phút (Khoảng {formatEstimatedTime(60)})</option>
+                            <option value={15}>
+                              {locale === "en" ? "15 minutes" : locale === "zh" ? "15分钟" : "15 phút"}
+                            </option>
+                            <option value={30}>
+                              {locale === "en" ? "30 minutes" : locale === "zh" ? "30分钟" : "30 phút"}
+                            </option>
+                            <option value={60}>
+                              {locale === "en" ? "60 minutes" : locale === "zh" ? "60分钟" : "60 phút"}
+                            </option>
                           </select>
                           <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-xs text-[#6c757d]">
                             ▼
