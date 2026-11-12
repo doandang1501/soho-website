@@ -547,9 +547,9 @@ export default function BookingPageClient() {
     : tomorrow;
 
   return (
-    <div className="min-h-screen bg-[#fcfcfd] text-[#1e2022] pb-28 lg:pb-20">
+    <div className="min-h-screen bg-[#fcfcfd] text-[#1e2022] pt-20 pb-28 lg:pb-20">
       {/* ── Top Hero Title Banner (The Bok Phú Quốc Style) ────────────────── */}
-      <section className="bg-gradient-to-r from-[#191b1d] via-[#23272a] to-[#191b1d] text-white py-12 md:py-16 px-5 sm:px-8 border-b border-[#343a40]">
+      <section className="bg-gradient-to-r from-[#191b1d] via-[#23272a] to-[#191b1d] text-white py-10 md:py-14 px-5 sm:px-8 border-b border-[#343a40]">
         <div className="max-w-7xl mx-auto text-center md:text-left">
           <div className="flex items-center gap-2 mb-2 justify-center md:justify-start">
             <span className="w-5 h-px bg-[#c99a2c]" />
@@ -557,17 +557,31 @@ export default function BookingPageClient() {
               SOHO Residence & Hotel
             </span>
           </div>
-          <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal tracking-wide text-white mb-3">
-            Đặt phòng trực tuyến
+          <h1
+            className="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal tracking-wide !text-white mb-3"
+            style={{ color: "#ffffff" }}
+          >
+            {locale === "en"
+              ? "Online Booking"
+              : locale === "zh"
+              ? "在线预订"
+              : "Đặt phòng trực tuyến"}
           </h1>
-          <p className="font-sans text-xs sm:text-sm text-[#adb5bd] max-w-xl">
-            Chọn ngày lưu trú, xem phòng còn trống và đặt phòng nhanh chóng với giá ưu đãi trực tiếp.
+          <p
+            className="font-sans text-xs sm:text-sm !text-[#e9ecef] max-w-xl"
+            style={{ color: "#e9ecef" }}
+          >
+            {locale === "en"
+              ? "Select stay dates, check room availability and book directly with best rates."
+              : locale === "zh"
+              ? "选择入住日期，查看实时房态，尊享直订最优价格。"
+              : "Chọn ngày lưu trú, xem phòng còn trống và đặt phòng nhanh chóng với giá ưu đãi trực tiếp."}
           </p>
         </div>
       </section>
 
       {/* ── Stepper Navigation (3 Bước The Bok) ────────────────────────────── */}
-      <div className="bg-white border-b border-[#e9ecef] sticky top-16 sm:top-20 z-30 shadow-xs">
+      <div className="bg-white border-b border-[#e9ecef] sticky top-20 z-30 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 py-3.5 flex items-center justify-center sm:justify-start gap-2 sm:gap-4 overflow-x-auto">
           {/* Step 1 */}
           <button
@@ -1769,3 +1783,4 @@ export default function BookingPageClient() {
     </div>
   );
 }
+

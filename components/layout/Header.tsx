@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useTranslations, useLocale } from "next-intl";
+import { usePathname } from "@/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 
 const EASE: [number, number, number, number] = [0.25, 0.46, 0.45, 0.94];
@@ -20,10 +21,13 @@ const NAV_LINKS = [
 export default function Header() {
   const t      = useTranslations("nav");
   const locale = useLocale();
+  const pathname = usePathname();
 
   const [scrolled,     setScrolled]     = useState(false);
   const [mobileOpen,   setMobileOpen]   = useState(false);
   const [activeSection, setActiveSection] = useState("home");
+
+  const isSolidHeader = scrolled || pathname === "/booking" || pathname?.includes("/booking");
 
   // ── Scroll detection ─────────────────────────────────────────────────────
   useEffect(() => {
@@ -78,7 +82,7 @@ export default function Header() {
         className={`
           fixed top-0 left-0 right-0 z-50
           transition-all duration-500
-          ${scrolled
+          ${isSolidHeader
             ? "bg-white/95 backdrop-blur-md border-b border-[#e9ecef] shadow-[0_2px_16px_rgba(0,0,0,0.06)]"
             : "bg-white/80 lg:bg-transparent backdrop-blur-sm lg:backdrop-blur-none"
           }

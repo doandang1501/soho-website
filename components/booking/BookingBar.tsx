@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { motion, AnimatePresence } from "framer-motion";
 import { validateBooking, type BookingValidationError } from "@/lib/booking";
 import DatePicker from "@/components/ui/DatePicker";
-import { useRouter } from "@/navigation";
+import { useRouter, usePathname } from "@/navigation";
 
 const EASE: [number, number, number, number] = [0.25, 0.46, 0.45, 0.94];
 
@@ -140,6 +140,14 @@ export default function BookingBar() {
   const minCheckOutDate = checkIn
     ? new Date(new Date(checkIn).getTime() + 86400000)
     : new Date(todayDate.getTime() + 86400000);
+
+  const pathname = usePathname();
+  const isBookingPage = pathname === "/booking" || pathname?.includes("/booking");
+
+  // On the dedicated booking page, hide the global booking bar as the page has its own search bar
+  if (isBookingPage) {
+    return null;
+  }
 
   return (
     <>
