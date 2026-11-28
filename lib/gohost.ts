@@ -159,8 +159,42 @@ export async function fetchRoomAvailability(params: CheckAvailabilityParams): Pr
   return rawList
     .map((item: { room_types: AvailableRoomType }) => {
       const room = item.room_types;
+
+      // Filter and prioritize rate plans:
+      // Priority 1: Direct rate plan whose title matches "WEB" (case-insensitive)
+      // Priority 2: Exclude OTA rate plans (Google Hotel, Trip B2B, Expedia, Agoda B2B)
+      // Priority 3: Fallback to existing direct rate plans
+      let sortedRatePlans = room.rate_plans || [];
+      if (sortedRatePlans.length > 0) {
+        const webPlan = sortedRatePlans.find(
+          (rp) => rp.title && rp.title.trim().toUpperCase() === "WEB"
+        );
+        if (webPlan) {
+          // If WEB rate plan is present, put it first as the default target rate plan
+          sortedRatePlans = [
+            webPlan,
+            ...sortedRatePlans.filter((rp) => rp.id !== webPlan.id),
+          ];
+        } else {
+          // Filter out OTA rate plans as requested
+          const filteredNonOta = sortedRatePlans.filter((rp) => {
+            const titleUpper = (rp.title || "").toUpperCase();
+            return (
+              !titleUpper.includes("GOOGLE") &&
+              !titleUpper.includes("TRIP") &&
+              !titleUpper.includes("EXPEDIA") &&
+              !titleUpper.includes("AGODA")
+            );
+          });
+          if (filteredNonOta.length > 0) {
+            sortedRatePlans = filteredNonOta;
+          }
+        }
+      }
+
       return {
         ...room,
+        rate_plans: sortedRatePlans,
         meta: ROOM_METADATA_MAP[room.id] || {
           key: "studio",
           nameVi: room.title,
