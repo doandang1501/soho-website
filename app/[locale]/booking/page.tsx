@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import BookingPageClient from "@/components/booking/BookingPageClient";
@@ -39,6 +40,19 @@ export default async function BookingPage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  return <BookingPageClient />;
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#fcfcfd] flex items-center justify-center pt-20">
+          <div className="flex flex-col items-center gap-3">
+            <div className="w-10 h-10 border-2 border-[#c99a2c] border-t-transparent rounded-full animate-spin" />
+            <p className="font-sans text-xs text-[#6c757d]">Đang tải trang đặt phòng...</p>
+          </div>
+        </div>
+      }
+    >
+      <BookingPageClient />
+    </Suspense>
+  );
 }
 
