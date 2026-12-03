@@ -214,10 +214,10 @@ const ROOM_EXTRAS: Record<
       "Máy giặt & ban công riêng",
     ],
     descriptionVi:
-      "Không gian hiện đại, ấm cúng và đầy đủ tiện nghi bếp, máy giặt riêng — lý tưởng cho 1-2 khách.",
+      "Không gian hiện đại, ấm cúng và đầy đủ tiện nghi bếp, máy giặt riêng — lý tưởng cho 2-3 khách.",
     descriptionEn:
-      "Modern and cozy living space with private kitchen and washing machine — ideal for 1-2 guests.",
-    descriptionZh: "现代温馨的居住空间，配有独立厨房与专属洗衣机，适合1-2人入住。",
+      "Modern and cozy living space with private kitchen and washing machine — ideal for 2-3 guests.",
+    descriptionZh: "现代温馨的居住空间，配有独立厨房与专属洗衣机，适合2-3人入住。",
   },
   twobed: {
     bed: "2 phòng ngủ (2 King)",
@@ -231,10 +231,10 @@ const ROOM_EXTRAS: Record<
       "Máy giặt & ban công thoáng",
     ],
     descriptionVi:
-      "Căn hộ 2 phòng ngủ tiện nghi, phù hợp cho gia đình hoặc nhóm bạn từ 3-4 khách nghỉ dưỡng tại Quận 1.",
+      "Căn hộ 2 phòng ngủ tiện nghi, phù hợp cho gia đình hoặc nhóm bạn từ 4-6 khách nghỉ dưỡng tại Quận 1.",
     descriptionEn:
-      "Comfortable 2-bedroom residence, perfect for families or small groups of 3-4 guests.",
-    descriptionZh: "舒适的两居室公寓，非常适合3-4人的家庭或朋友结伴出行。",
+      "Comfortable 2-bedroom residence, perfect for families or small groups of 4-6 guests.",
+    descriptionZh: "舒适的两居室公寓，非常适合4-6人的家庭或朋友结伴出行。",
   },
   threebed: {
     bed: "3 phòng ngủ (3 King)",
@@ -248,10 +248,10 @@ const ROOM_EXTRAS: Record<
       "Máy giặt & ban công dài",
     ],
     descriptionVi:
-      "Không gian 95m² sang trọng với 3 phòng ngủ riêng biệt, phòng khách rộng rãi cho đại gia đình 5-6 khách.",
+      "Không gian 95m² sang trọng với 3 phòng ngủ riêng biệt, phòng khách rộng rãi cho đại gia đình 6-8 khách.",
     descriptionEn:
-      "Spacious 95m² luxury residence featuring 3 private bedrooms and large living area for 5-6 guests.",
-    descriptionZh: "豪华95平米三居室公寓，拥有宽敞客厅与独立卧室，适合5-6人大家庭入住。",
+      "Spacious 95m² luxury residence featuring 3 private bedrooms and large living area for 6-8 guests.",
+    descriptionZh: "豪华95平米三居室公寓，拥有宽敞客厅与独立卧室，适合6-8人大家庭入住。",
   },
 };
 
@@ -732,8 +732,47 @@ export default function BookingPageClient() {
   const [countryDropdownOpen, setCountryDropdownOpen] = useState(false);
   const countryComboboxRef = useRef<HTMLDivElement>(null);
 
-  // Estimated arrival time: 15, 30, or 60 minutes
-  const [arrivalMinutes, setArrivalMinutes] = useState<number>(30);
+  // Estimated arrival time: 24h hour (0-23, default user's current hour), minute (0, 15, 30, 45), & day offset
+  const [arrivalHourNum, setArrivalHourNum] = useState<number>(() => new Date().getHours());
+  const [arrivalMinuteNum, setArrivalMinuteNum] = useState<number>(0);
+  const [arrivalDayOffset, setArrivalDayOffset] = useState<number>(0);
+  const hourScrollRef = useRef<HTMLDivElement>(null);
+  const minuteScrollRef = useRef<HTMLDivElement>(null);
+  const prevHourRef = useRef<number>(arrivalHourNum);
+  const isJumpingHourRef = useRef<boolean>(false);
+  const isJumpingMinRef = useRef<boolean>(false);
+
+  const formattedArrivalTime = `${String(arrivalHourNum).padStart(2, "0")}:${String(arrivalMinuteNum).padStart(2, "0")}`;
+  const dayOffsetLabel =
+    arrivalDayOffset > 0
+      ? locale === "vi"
+        ? `+${arrivalDayOffset} ngày`
+        : locale === "zh"
+        ? `+${arrivalDayOffset} 天`
+        : `+${arrivalDayOffset} ${arrivalDayOffset === 1 ? "day" : "days"}`
+      : "";
+
+  // Scroll wheels to middle copy on mount / step 2
+  useEffect(() => {
+    const itemHeight = 36;
+    if (hourScrollRef.current) {
+      isJumpingHourRef.current = true;
+      hourScrollRef.current.scrollTop = (24 + arrivalHourNum) * itemHeight;
+      requestAnimationFrame(() => {
+        isJumpingHourRef.current = false;
+      });
+    }
+    if (minuteScrollRef.current) {
+      isJumpingMinRef.current = true;
+      const minIdx = [0, 15, 30, 45].indexOf(arrivalMinuteNum);
+      if (minIdx >= 0) {
+        minuteScrollRef.current.scrollTop = (8 + minIdx) * itemHeight;
+      }
+      requestAnimationFrame(() => {
+        isJumpingMinRef.current = false;
+      });
+    }
+  }, [currentStep]);
 
   // Close country dropdown on click outside
   useEffect(() => {
@@ -819,13 +858,20 @@ export default function BookingPageClient() {
         const list: AvailableRoomType[] = data.data || [];
         setRooms(list);
 
-        // Preselect room key if requested in URL
+        // Auto-calculate needed room quantity based on total guests and room maxOccupancy
+        const totalGuests = ad + ch;
         const preselectKey = searchParams.get("preselectedRoomKey");
-        if (preselectKey) {
-          const match = list.find((r) => r.meta?.key === preselectKey);
-          if (match && match.quantity > 0) {
-            setSelectedQuantities({ [match.id]: 1 });
-          }
+        const targetRoom = preselectKey
+          ? list.find((r) => r.meta?.key === preselectKey && r.quantity > 0)
+          : list.find((r) => r.quantity > 0);
+
+        if (targetRoom) {
+          const maxPerRoom = targetRoom.meta?.maxOccupancy || targetRoom.occ_adults || 1;
+          const neededQty = Math.min(
+            targetRoom.quantity,
+            Math.max(1, Math.ceil(totalGuests / maxPerRoom))
+          );
+          setSelectedQuantities({ [targetRoom.id]: neededQty });
         }
       }
     } catch (err: any) {
@@ -959,14 +1005,8 @@ export default function BookingPageClient() {
         .map((it) => `${it.room.meta?.nameVi || it.room.title} (x${it.qty})`)
         .join(", ");
 
-      const now = new Date();
-      const arrivalDate = new Date(now.getTime() + arrivalMinutes * 60 * 1000);
-      const arrivalHour =
-        String(arrivalDate.getHours()).padStart(2, "0") +
-        ":" +
-        String(arrivalDate.getMinutes()).padStart(2, "0");
-
-      const arrivalNote = `[Dự kiến đến: +${txt.minsOption(arrivalMinutes)} (~${arrivalHour})]`;
+      const arrivalHour = formattedArrivalTime;
+      const arrivalNote = `[Dự kiến đến: ${arrivalHour}${arrivalDayOffset > 0 ? ` (+${arrivalDayOffset} ngày)` : ""}]`;
 
       const paymentNote =
         paymentMethod === "wise"
@@ -1162,7 +1202,7 @@ export default function BookingPageClient() {
               <div className="flex justify-between py-1 border-b border-[#e9ecef]">
                 <span className="text-[#6c757d]">{txt.estArrivalLabel}</span>
                 <span className="font-semibold text-[#1e2022]">
-                  {txt.minsOption(arrivalMinutes)}
+                  {formattedArrivalTime}{dayOffsetLabel ? ` (${dayOffsetLabel})` : ""}
                 </span>
               </div>
               <div className="flex justify-between py-1 border-b border-[#e9ecef]">
@@ -1665,32 +1705,141 @@ export default function BookingPageClient() {
                         />
                       </div>
 
-                      {/* Thời gian đến dự kiến */}
-                      <div>
-                        <label className="block font-sans text-xs text-[#6c757d] mb-1.5 font-medium">
-                          {txt.arrivalLabel}
-                        </label>
-                        <div className="relative">
-                          <select
-                            value={arrivalMinutes}
-                            onChange={(e) => setArrivalMinutes(Number(e.target.value))}
-                            className="w-full bg-[#f8f9fa] border border-[#e9ecef] rounded-xl text-[#1e2022] px-3.5 py-2.5 font-sans text-sm focus:border-[#c99a2c] focus:outline-none cursor-pointer appearance-none pr-10"
+                      {/* Thời gian đến dự kiến (Narrow, Centered, Infinite-scroll Alarm Picker) */}
+                      <div className="flex flex-col items-center">
+                        <div className="flex items-center justify-center gap-2 mb-1.5">
+                          <label className="font-sans text-xs text-[#6c757d] font-medium">
+                            {txt.arrivalLabel} ({formattedArrivalTime})
+                          </label>
+                          {arrivalDayOffset > 0 && (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#c99a2c]/15 text-[#9e7415] border border-[#c99a2c]/30">
+                              {dayOffsetLabel}
+                            </span>
+                          )}
+                        </div>
+                        <div className="relative flex items-center w-[200px] mx-auto bg-[#f8f9fa] border border-[#e9ecef] rounded-xl overflow-hidden focus-within:border-[#c99a2c]">
+                          {/* Center selection highlight bar */}
+                          <div className="pointer-events-none absolute inset-x-2 top-1/2 -translate-y-1/2 h-[36px] rounded-lg bg-white border border-[#c99a2c]/40 shadow-sm z-0" />
+
+                          {/* Hour Wheel (Infinite 3x24 = 72 items) */}
+                          <div
+                            ref={hourScrollRef}
+                            style={{ WebkitOverflowScrolling: "touch" }}
+                            onScroll={(e) => {
+                              if (isJumpingHourRef.current) return;
+                              const el = e.currentTarget;
+                              const itemHeight = 36;
+                              const blockHeight = 24 * itemHeight;
+                              const idx = Math.round(el.scrollTop / itemHeight);
+                              const newHour = ((idx % 24) + 24) % 24;
+
+                              if (newHour !== prevHourRef.current) {
+                                if (prevHourRef.current === 23 && newHour === 0) {
+                                  setArrivalDayOffset((d) => d + 1);
+                                } else if (prevHourRef.current === 0 && newHour === 23) {
+                                  setArrivalDayOffset((d) => Math.max(0, d - 1));
+                                }
+                                prevHourRef.current = newHour;
+                                setArrivalHourNum(newHour);
+                              }
+
+                              // Keep scroll position in the middle copy for infinite loop
+                              if (idx < 12) {
+                                isJumpingHourRef.current = true;
+                                el.scrollTop += blockHeight;
+                                requestAnimationFrame(() => { isJumpingHourRef.current = false; });
+                              } else if (idx >= 60) {
+                                isJumpingHourRef.current = true;
+                                el.scrollTop -= blockHeight;
+                                requestAnimationFrame(() => { isJumpingHourRef.current = false; });
+                              }
+                            }}
+                            className="relative z-10 flex-1 h-[108px] overflow-y-auto touch-pan-y overscroll-contain snap-y snap-mandatory py-[36px] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
                           >
-                            <option value={15}>
-                              {txt.minsOption(15)}
-                            </option>
-                            <option value={30}>
-                              {txt.minsOption(30)}
-                            </option>
-                            <option value={60}>
-                              {txt.minsOption(60)}
-                            </option>
-                          </select>
-                          <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-xs text-[#6c757d]">
-                            ▼
+                            {Array.from({ length: 72 }, (_, i) => {
+                              const h = i % 24;
+                              return (
+                                <button
+                                  key={i}
+                                  type="button"
+                                  onClick={() => {
+                                    if (prevHourRef.current === 23 && h === 0) {
+                                      setArrivalDayOffset((d) => d + 1);
+                                    } else if (prevHourRef.current === 0 && h === 23) {
+                                      setArrivalDayOffset((d) => Math.max(0, d - 1));
+                                    }
+                                    prevHourRef.current = h;
+                                    setArrivalHourNum(h);
+                                    hourScrollRef.current?.scrollTo({ top: i * 36, behavior: "smooth" });
+                                  }}
+                                  className={`w-full h-[36px] flex items-center justify-center snap-center font-sans text-sm transition-colors cursor-pointer ${
+                                    arrivalHourNum === h
+                                      ? "font-bold text-[#1e2022]"
+                                      : "text-[#868e96] hover:text-[#495057]"
+                                  }`}
+                                >
+                                  {String(h).padStart(2, "0")}
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          {/* Colon separator */}
+                          <div className="relative z-10 px-1 font-sans font-bold text-base text-[#c99a2c] select-none">
+                            :
+                          </div>
+
+                          {/* Minute Wheel (Infinite 5x4 = 20 items: 00, 15, 30, 45) */}
+                          <div
+                            ref={minuteScrollRef}
+                            style={{ WebkitOverflowScrolling: "touch" }}
+                            onScroll={(e) => {
+                              if (isJumpingMinRef.current) return;
+                              const el = e.currentTarget;
+                              const itemHeight = 36;
+                              const blockHeight = 4 * itemHeight;
+                              const mins = [0, 15, 30, 45];
+                              const idx = Math.round(el.scrollTop / itemHeight);
+                              const newMin = mins[((idx % 4) + 4) % 4];
+                              if (newMin !== arrivalMinuteNum) {
+                                setArrivalMinuteNum(newMin);
+                              }
+
+                              if (idx < 4) {
+                                isJumpingMinRef.current = true;
+                                el.scrollTop += blockHeight * 2;
+                                requestAnimationFrame(() => { isJumpingMinRef.current = false; });
+                              } else if (idx >= 16) {
+                                isJumpingMinRef.current = true;
+                                el.scrollTop -= blockHeight * 2;
+                                requestAnimationFrame(() => { isJumpingMinRef.current = false; });
+                              }
+                            }}
+                            className="relative z-10 flex-1 h-[108px] overflow-y-auto touch-pan-y overscroll-contain snap-y snap-mandatory py-[36px] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+                          >
+                            {Array.from({ length: 20 }, (_, i) => {
+                              const m = [0, 15, 30, 45][i % 4];
+                              return (
+                                <button
+                                  key={i}
+                                  type="button"
+                                  onClick={() => {
+                                    setArrivalMinuteNum(m);
+                                    minuteScrollRef.current?.scrollTo({ top: i * 36, behavior: "smooth" });
+                                  }}
+                                  className={`w-full h-[36px] flex items-center justify-center snap-center font-sans text-sm transition-colors cursor-pointer ${
+                                    arrivalMinuteNum === m
+                                      ? "font-bold text-[#1e2022]"
+                                      : "text-[#868e96] hover:text-[#495057]"
+                                  }`}
+                                >
+                                  {String(m).padStart(2, "0")}
+                                </button>
+                              );
+                            })}
                           </div>
                         </div>
-                        <p className="text-[11px] text-[#868e96] mt-1 font-sans">
+                        <p className="text-[11px] text-[#868e96] mt-1.5 font-sans text-center">
                           {txt.arrivalTip}
                         </p>
                       </div>

@@ -97,7 +97,7 @@
       "tagline": "Căn hộ Studio có ban công – 30 m²",
       "price": "1.000.000 VNĐ",
       "size": "30 m²",
-      "guests": "1–2 người",
+      "guests": "2–3 người",
       "beds": "1 Phòng mở (Queen Bed)",
       "description": "Studio có không gian mở, kết hợp khu vực nghỉ ngơi và sinh hoạt. Căn hộ được trang bị khu vực bếp, tủ lạnh, một phòng tắm và ban công có máy giặt riêng. Phù hợp với khách đi công tác, du lịch một mình hoặc cặp đôi.",
       "feat0": "Không gian mở 30 m²",
@@ -110,7 +110,7 @@
       "tagline": "Căn hộ 2 phòng ngủ có ban công – 55 m²",
       "price": "1.700.000 VNĐ",
       "size": "55 m²",
-      "guests": "3–4 người",
+      "guests": "4–6 người",
       "beds": "2 Phòng ngủ riêng biệt",
       "description": "Căn hộ gồm hai phòng ngủ riêng biệt, một phòng tắm, phòng khách, khu vực bếp và ban công có máy giặt riêng. Không gian sinh hoạt chung phù hợp cho gia đình hoặc nhóm bạn.",
       "feat0": "2 phòng ngủ riêng biệt",
@@ -123,7 +123,7 @@
       "tagline": "Căn hộ 3 phòng ngủ có ban công – 95 m²",
       "price": "2.700.000 VNĐ",
       "size": "95 m²",
-      "guests": "5–6 người",
+      "guests": "6–8 người",
       "beds": "3 Phòng ngủ riêng biệt",
       "description": "Căn hộ gồm ba phòng ngủ riêng biệt, hai phòng tắm, phòng khách, khu vực bếp và ban công có máy giặt riêng. Phù hợp cho gia đình đông người hoặc nhóm bạn muốn lưu trú cùng nhau.",
       "feat0": "3 phòng ngủ, 2 phòng tắm",
@@ -197,7 +197,7 @@
     "items": {
       "family": {
         "question": "SOHO có căn hộ cho gia đình không?",
-        "answer": "Có. SOHO có căn 2 phòng ngủ diện tích 55 m² (phù hợp 3–4 người) và căn 3 phòng ngủ diện tích 95 m² (phù hợp 5–6 người). Cả hai loại căn hộ đều có phòng khách rộng rãi, khu vực bếp nấu nướng và máy giặt riêng tại ban công."
+        "answer": "Có. SOHO có căn 2 phòng ngủ diện tích 55 m² (phù hợp 4–6 người) và căn 3 phòng ngủ diện tích 95 m² (phù hợp 6–8 người). Cả hai loại căn hộ đều có phòng khách rộng rãi, khu vực bếp nấu nướng và máy giặt riêng tại ban công."
       },
       "laundry": {
         "question": "SOHO có máy giặt và máy sấy không?",

@@ -255,7 +255,7 @@ export default function BookingBar() {
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.3, ease: EASE }}
-              className="overflow-hidden bg-white border-b border-[#e9ecef] shadow-lg"
+              className="overflow-visible bg-white border-b border-[#e9ecef] shadow-lg"
             >
               <div className="px-5 py-5 flex flex-col gap-5">
 

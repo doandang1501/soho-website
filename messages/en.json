@@ -97,7 +97,7 @@
       "tagline": "Studio Apartment with Balcony – 30 m²",
       "price": "1,000,000 VND",
       "size": "30 m²",
-      "guests": "1–2 guests",
+      "guests": "2–3 guests",
       "beds": "Open plan (Queen Bed)",
       "description": "An open-plan layout integrating rest and living spaces. Furnished with a kitchen counter, refrigerator, one bathroom, and a private balcony with an individual washing machine. Ideal for business travellers, solo trips, or couples.",
       "feat0": "Open-plan space 30 m²",
@@ -110,7 +110,7 @@
       "tagline": "2-Bedroom Apartment with Balcony – 55 m²",
       "price": "1,700,000 VND",
       "size": "55 m²",
-      "guests": "3–4 guests",
+      "guests": "4–6 guests",
       "beds": "2 Separate Bedrooms",
       "description": "Features two separate bedrooms, one bathroom, a comfortable living room, kitchen area, and a private balcony equipped with an individual washing machine. Perfect shared living space for families or groups of friends.",
       "feat0": "2 separate bedrooms",
@@ -123,7 +123,7 @@
       "tagline": "3-Bedroom Apartment with Balcony – 95 m²",
       "price": "2,700,000 VND",
       "size": "95 m²",
-      "guests": "5–6 guests",
+      "guests": "6–8 guests",
       "beds": "3 Separate Bedrooms",
       "description": "Features three separate bedrooms, two bathrooms, living room, kitchen area, and a private balcony with an individual washing machine. Designed for larger families or friends who wish to stay together seamlessly.",
       "feat0": "3 bedrooms, 2 bathrooms",
@@ -197,7 +197,7 @@
     "items": {
       "family": {
         "question": "Does SOHO offer apartments for families?",
-        "answer": "Yes. SOHO offers 2-bedroom apartments (55 m², suitable for 3–4 guests) and 3-bedroom apartments (95 m², suitable for 5–6 guests). Both feature spacious living rooms, kitchen facilities, and an individual washing machine on the private balcony."
+        "answer": "Yes. SOHO offers 2-bedroom apartments (55 m², suitable for 4–6 guests) and 3-bedroom apartments (95 m², suitable for 6–8 guests). Both feature spacious living rooms, kitchen facilities, and an individual washing machine on the private balcony."
       },
       "laundry": {
         "question": "Does SOHO have washing machines and dryers?",

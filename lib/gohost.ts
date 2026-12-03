@@ -126,15 +126,13 @@ export async function fetchRoomAvailability(params: CheckAvailabilityParams): Pr
   const searchParams = new URLSearchParams({
     checkin_date: checkIn,
     checkout_date: checkOut,
-    occupancy_adults: String(adults),
   });
 
-  // Note: GoHost room types in PMS often have occ_children configured as 0 (counting only adults for bed allocation).
-  // If we send occupancy_children to the search API, GoHost filters out all rooms where occ_children < children,
-  // causing 0 available rooms to be returned.
-  // Therefore, for availability search we do NOT filter by occupancy_children on GoHost API.
-  // Instead, occupancy is validated against total capacity (adults + children <= maxOccupancy) client-side/server-side,
-  // and occupancy_children is still accurately passed when creating the booking in GoHost.
+  // Note: Do NOT pass occupancy_adults or occupancy_children to GoHost /room_types/search.
+  // GoHost filters out room types where a single room's occ_adults < adults (or occ_children < children),
+  // which prevents booking multiple rooms (e.g. 2 Studios for 4 guests).
+  // Instead, we fetch all available room types and filter client/server-side by total theoretical capacity:
+  // room.quantity * maxOccupancy >= adults + children.
 
   const url = `${GOHOST_CONFIG.baseUrl}/properties/${GOHOST_CONFIG.propertyId}/room_types/search?${searchParams.toString()}`;
 
@@ -207,7 +205,12 @@ export async function fetchRoomAvailability(params: CheckAvailabilityParams): Pr
         },
       };
     })
-    .filter((room: AvailableRoomType) => room.quantity > 0);
+    .filter((room: AvailableRoomType) => {
+      if (room.quantity <= 0) return false;
+      const maxPerRoom = room.meta?.maxOccupancy || room.occ_adults || 1;
+      const totalGuests = adults + children;
+      return room.quantity * maxPerRoom >= totalGuests;
+    });
 }
 
 /**
