@@ -128,13 +128,10 @@ export async function fetchRoomAvailability(params: CheckAvailabilityParams): Pr
     checkout_date: checkOut,
   });
 
-  // Note: Do NOT pass occupancy_adults or occupancy_children to GoHost /room_types/search.
-  // GoHost filters out room types where a single room's occ_adults < adults (or occ_children < children),
-  // which prevents booking multiple rooms (e.g. 2 Studios for 4 guests).
-  // Instead, we fetch all available room types and filter client/server-side by total theoretical capacity:
-  // room.quantity * maxOccupancy >= adults + children.
-
-  const url = `${GOHOST_CONFIG.baseUrl}/properties/${GOHOST_CONFIG.propertyId}/room_types/search?${searchParams.toString()}`;
+  // Per GoHost engineering recommendation:
+  // Use /room_types (which returns all room types with raw quantity & occ_adults without single-room occupancy filtering)
+  // so the website can support both same-type multi-room and cross-type mixed-room combinations.
+  const url = `${GOHOST_CONFIG.baseUrl}/properties/${GOHOST_CONFIG.propertyId}/room_types?${searchParams.toString()}`;
 
   const res = await fetch(url, {
     method: "GET",
@@ -154,7 +151,7 @@ export async function fetchRoomAvailability(params: CheckAvailabilityParams): Pr
   const json = await res.json();
   const rawList = json.data || [];
 
-  return rawList
+  const availableRooms: AvailableRoomType[] = rawList
     .map((item: { room_types: AvailableRoomType }) => {
       const room = item.room_types;
 
@@ -205,12 +202,20 @@ export async function fetchRoomAvailability(params: CheckAvailabilityParams): Pr
         },
       };
     })
-    .filter((room: AvailableRoomType) => {
-      if (room.quantity <= 0) return false;
-      const maxPerRoom = room.meta?.maxOccupancy || room.occ_adults || 1;
-      const totalGuests = adults + children;
-      return room.quantity * maxPerRoom >= totalGuests;
-    });
+    .filter((room: AvailableRoomType) => room.quantity > 0);
+
+  // Check total combined capacity across all available room types
+  const totalGuests = adults + children;
+  const totalAvailableCapacity = availableRooms.reduce(
+    (sum, room) => sum + room.quantity * (room.meta?.maxOccupancy || room.occ_adults || 1),
+    0
+  );
+
+  if (totalAvailableCapacity < totalGuests) {
+    return [];
+  }
+
+  return availableRooms;
 }
 
 /**

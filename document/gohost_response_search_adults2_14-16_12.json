@@ -1,0 +1,36 @@
+{
+  "data": [
+    {
+      "room_types": {
+        "id": "112eec22-8d8c-40ee-bfc6-ccc6aa967b4b",
+        "title": "2 Phòng ngủ",
+        "quantity": 2,
+        "occ_adults": 6,
+        "occ_children": 0,
+        "occ_infants": 0,
+        "rate_plans": [
+          {
+            "id": "7611bbe0-511b-4d1e-8086-f73ded7d04ff",
+            "is_default": true,
+            "title": "Walk-in",
+            "currency": "VND",
+            "sell_mode": "per_room",
+            "has_breakfast": false,
+            "days_breakdown": [
+              {
+                "day": "2026-12-14",
+                "price": 2250000
+              },
+              {
+                "day": "2026-12-15",
+                "price": 2350000
+              }
+            ],
+            "estimated_total_price": 4600000
+          }
+        ]
+      }
+    }
+  ],
+  "success": true
+}
