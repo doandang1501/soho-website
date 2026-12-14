@@ -584,7 +584,7 @@ export default function BookingModal({
                           <div className="flex gap-4 items-center">
                             <div className="relative w-24 h-20 sm:w-28 sm:h-24 shrink-0 overflow-hidden bg-black/40">
                               <Image
-                                src={room.meta?.image || "/images/type_1.jpg"}
+                                src={room.meta?.image || "/images/rooms/studio/soho-studio-1.webp"}
                                 alt={room.title}
                                 fill
                                 className="object-cover"

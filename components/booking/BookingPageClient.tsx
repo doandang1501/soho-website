@@ -1487,7 +1487,7 @@ export default function BookingPageClient() {
                                       onClick={() => setPreviewRoom(room)}
                                     >
                                       <Image
-                                        src={room.meta?.image || "/images/type_1.jpg"}
+                                        src={room.meta?.image || "/images/rooms/studio/soho-studio-1.webp"}
                                         alt={room.title}
                                         fill
                                         className="object-cover group-hover:scale-105 transition-transform duration-300"
@@ -2844,7 +2844,7 @@ export default function BookingPageClient() {
               <div className="p-6 max-h-[75vh] overflow-y-auto space-y-4">
                 {/* Gallery */}
                 <div className="grid grid-cols-3 gap-2">
-                  {(previewRoom.meta?.gallery || [previewRoom.meta?.image || "/images/type_1.jpg"]).map(
+                  {(previewRoom.meta?.gallery || [previewRoom.meta?.image || "/images/rooms/studio/soho-studio-1.webp"]).map(
                     (src, idx) => (
                       <div key={idx} className="relative aspect-[4/3] rounded-lg overflow-hidden bg-black/10">
                         <Image src={src} alt="Room image" fill className="object-cover" />
