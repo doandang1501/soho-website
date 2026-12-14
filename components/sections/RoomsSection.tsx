@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { useTranslations, useLocale } from "next-intl";
 import { motion } from "framer-motion";
@@ -75,27 +75,32 @@ function RoomCard({
   const locale = useLocale();
   const [hovered, setHovered] = useState(false);
   const [imgIdx,  setImgIdx]  = useState(0);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const localePath = locale === "en"
     ? room.detailHref
     : `/${locale}${room.detailHref}`;
 
+  const clearSlideInterval = () => {
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+  };
+
+  useEffect(() => clearSlideInterval, []);
+
   const handleMouseEnter = () => {
     setHovered(true);
-    let i = 1;
-    const id = setInterval(() => {
-      setImgIdx((c) => {
-        const next = (c + 1) % room.gallery.length;
-        i++;
-        if (i >= room.gallery.length) clearInterval(id);
-        return next;
-      });
-    }, 700);
-    return () => clearInterval(id);
+    clearSlideInterval();
+    intervalRef.current = setInterval(() => {
+      setImgIdx((c) => (c + 1) % room.gallery.length);
+    }, 900);
   };
 
   const handleMouseLeave = () => {
     setHovered(false);
+    clearSlideInterval();
     setImgIdx(0);
   };
 

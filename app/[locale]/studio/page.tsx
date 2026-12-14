@@ -27,7 +27,7 @@ export async function generateMetadata({
         title: "Căn Hộ Studio Có Ban Công Quận 1 | SOHO Residence",
         description:
           "Studio 30 m² tại Quận 1, TP.HCM. Có bếp, ban công, máy giặt riêng và Wi-Fi. Xem phòng tại SOHO Residence & Hotel.",
-        images: [{ url: "/images/studio-1.jpg" }],
+        images: [{ url: "/images/rooms/studio/soho-studio-1.webp" }],
       },
     };
   }
@@ -47,7 +47,7 @@ export async function generateMetadata({
       },
       openGraph: {
         title: "第一郡带阳台单间开间公寓 | SOHO Residence",
-        images: [{ url: "/images/studio-1.jpg" }],
+        images: [{ url: "/images/rooms/studio/soho-studio-1.webp" }],
       },
     };
   }
@@ -72,11 +72,17 @@ export async function generateMetadata({
 }
 
 const IMAGES = [
-  "/images/studio-1.jpg",
-  "/images/studio-2.jpg",
-  "/images/studio-3.jpg",
-  "/images/studio-4.jpg",
-  "/images/studio-5.jpg",
+  "/images/rooms/studio/soho-studio-1.webp",
+  "/images/rooms/studio/soho-studio-2.webp",
+  "/images/rooms/studio/soho-studio-3.webp",
+  "/images/rooms/studio/soho-studio-4.webp",
+  "/images/rooms/studio/soho-studio-5.webp",
+  "/images/rooms/studio/soho-studio-6.webp",
+  "/images/rooms/studio/soho-studio-7.webp",
+  "/images/rooms/studio/soho-studio-8.webp",
+  "/images/rooms/studio/soho-studio-9.webp",
+  "/images/rooms/studio/soho-studio-10.webp",
+  "/images/rooms/studio/soho-studio-11.webp",
 ];
 
 export default async function StudioPage({

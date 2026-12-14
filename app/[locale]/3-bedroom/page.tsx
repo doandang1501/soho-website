@@ -27,7 +27,7 @@ export async function generateMetadata({
         title: "Căn Hộ 3 Phòng Ngủ Quận 1 | SOHO Residence",
         description:
           "Căn hộ 3 phòng ngủ 95 m² tại Quận 1, gồm 2 phòng tắm, phòng khách, bếp và máy giặt riêng. Xem phòng tại SOHO.",
-        images: [{ url: "/images/img_1.jpg" }],
+        images: [{ url: "/images/rooms/3-bedroom/soho-3-bedroom-1.webp" }],
       },
     };
   }
@@ -47,7 +47,7 @@ export async function generateMetadata({
       },
       openGraph: {
         title: "第一郡三居室公寓 | SOHO Residence",
-        images: [{ url: "/images/img_1.jpg" }],
+        images: [{ url: "/images/rooms/3-bedroom/soho-3-bedroom-1.webp" }],
       },
     };
   }
@@ -72,10 +72,20 @@ export async function generateMetadata({
 }
 
 const IMAGES = [
-  "/images/img_1.jpg",
-  "/images/img_2.jpg",
-  "/images/img_3.jpg",
-  "/images/img_4.jpg",
+  "/images/rooms/3-bedroom/soho-3-bedroom-1.webp",
+  "/images/rooms/3-bedroom/soho-3-bedroom-2.webp",
+  "/images/rooms/3-bedroom/soho-3-bedroom-3.webp",
+  "/images/rooms/3-bedroom/soho-3-bedroom-4.webp",
+  "/images/rooms/3-bedroom/soho-3-bedroom-5.webp",
+  "/images/rooms/3-bedroom/soho-3-bedroom-6.webp",
+  "/images/rooms/3-bedroom/soho-3-bedroom-7.webp",
+  "/images/rooms/3-bedroom/soho-3-bedroom-8.webp",
+  "/images/rooms/3-bedroom/soho-3-bedroom-9.webp",
+  "/images/rooms/3-bedroom/soho-3-bedroom-10.webp",
+  "/images/rooms/3-bedroom/soho-3-bedroom-11.webp",
+  "/images/rooms/3-bedroom/soho-3-bedroom-12.webp",
+  "/images/rooms/3-bedroom/soho-3-bedroom-13.webp",
+  "/images/rooms/3-bedroom/soho-3-bedroom-14.webp",
 ];
 
 export default async function ThreeBedPage({

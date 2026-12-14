@@ -27,7 +27,7 @@ export async function generateMetadata({
         title: "Căn Hộ 2 Phòng Ngủ Quận 1 | SOHO Residence",
         description:
           "Căn hộ 2 phòng ngủ 55 m² tại Quận 1, có phòng khách, bếp, ban công và máy giặt riêng. Phù hợp cho gia đình, nhóm bạn.",
-        images: [{ url: "/images/2bed-1.jpg" }],
+        images: [{ url: "/images/rooms/2-bedroom/soho-2-bedroom-1.webp" }],
       },
     };
   }
@@ -47,7 +47,7 @@ export async function generateMetadata({
       },
       openGraph: {
         title: "第一郡两居室公寓 | SOHO Residence",
-        images: [{ url: "/images/2bed-1.jpg" }],
+        images: [{ url: "/images/rooms/2-bedroom/soho-2-bedroom-1.webp" }],
       },
     };
   }
@@ -72,10 +72,11 @@ export async function generateMetadata({
 }
 
 const IMAGES = [
-  "/images/2bed-1.jpg",
-  "/images/2bed-2.webp",
-  "/images/2bed-3.webp",
-  "/images/2bed-4.jpg",
+  "/images/rooms/2-bedroom/soho-2-bedroom-1.webp",
+  "/images/rooms/2-bedroom/soho-2-bedroom-2.webp",
+  "/images/rooms/2-bedroom/soho-2-bedroom-3.webp",
+  "/images/rooms/2-bedroom/soho-2-bedroom-4.webp",
+  "/images/rooms/2-bedroom/soho-2-bedroom-5.webp",
 ];
 
 export default async function TwoBedPage({
