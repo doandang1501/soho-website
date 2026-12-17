@@ -92,6 +92,7 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale === "zh" ? "zh-CN" : locale}
+      data-scroll-behavior="smooth"
       className={`${playfair.variable} ${inter.variable} h-full`}
       suppressHydrationWarning
     >

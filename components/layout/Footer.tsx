@@ -1,18 +1,21 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import QrContactModal from "@/components/ui/QrContactModal";
 
 export default function Footer() {
   const t = useTranslations("footer");
   const tc = useTranslations("contact");
+  const [qrOpen, setQrOpen] = useState(false);
 
   const CONTACT_ROWS = [
     { icon: "✉", labelKey: "email", value: tc("emailValue"), href: "mailto:booking@sohoresidencehotel.vn" },
     { icon: "📞", labelKey: "phone", value: tc("phoneValue"), href: "tel:+84917719966" },
     { icon: "💬", labelKey: "whatsapp", value: tc("phoneValue"), href: "https://wa.me/84917719966" },
-    { icon: "🌐", labelKey: "social", value: tc("socialValue"), href: "https://t.me/sohoresidencehotel" },
+    { icon: "🌐", labelKey: "social", value: tc("socialValue"), href: null },
   ] as const;
 
   const ROOM_LINKS = [
@@ -132,14 +135,27 @@ export default function Footer() {
                     <span className="block font-sans text-[10px] uppercase tracking-[0.12em] text-[#6c757d] mb-0.5 font-medium">
                       {tc(labelKey)}
                     </span>
-                    <a
-                      href={href}
-                      target={href.startsWith("http") ? "_blank" : undefined}
-                      rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
-                      className="font-sans text-sm font-semibold text-[#1e2022] hover:text-[#c99a2c] transition-colors duration-200"
-                    >
-                      {value}
-                    </a>
+                    {href ? (
+                      <a
+                        href={href}
+                        target={href.startsWith("http") ? "_blank" : undefined}
+                        rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
+                        className="font-sans text-sm font-semibold text-[#1e2022] hover:text-[#c99a2c] transition-colors duration-200"
+                      >
+                        {value}
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setQrOpen(true)}
+                        className="inline-flex items-center gap-1.5 font-sans text-sm font-semibold text-[#1e2022] hover:text-[#c99a2c] transition-colors duration-200 cursor-pointer"
+                      >
+                        <span>{value}</span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#c99a2c]/15 text-[#9e7415] font-semibold">
+                          QR
+                        </span>
+                      </button>
+                    )}
                   </div>
                 </li>
               ))}
@@ -179,6 +195,11 @@ export default function Footer() {
         </div>
       </div>
 
+      <QrContactModal
+        isOpen={qrOpen}
+        initialPlatform={null}
+        onClose={() => setQrOpen(false)}
+      />
     </footer>
   );
 }

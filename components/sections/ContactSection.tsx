@@ -1,38 +1,57 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/navigation";
 import AnimateInView from "@/components/ui/AnimateInView";
+import QrContactModal, { type QrPlatform } from "@/components/ui/QrContactModal";
 
 const CHANNELS = [
   {
+    id: "phone",
     icon: "📞",
     labelKey: "phone",
-    valueKey:  "phoneValue",
-    href:      "tel:+84917719966",
+    valueKey: "phoneValue",
+    href: "tel:+84917719966",
+    qrPlatform: null as QrPlatform | null,
   },
   {
+    id: "whatsapp",
     icon: "💬",
     labelKey: "whatsapp",
-    valueKey:  "phoneValue",
-    href:      "https://wa.me/84917719966",
+    valueKey: "phoneValue",
+    href: "https://wa.me/84917719966",
+    qrPlatform: null as QrPlatform | null,
   },
   {
-    icon: "🌐",
-    labelKey: "social",
-    valueKey:  "socialValue",
-    href:      "#",
+    id: "kakao",
+    icon: "💛",
+    labelText: "KakaoTalk",
+    valueKey: "socialValue",
+    href: null as string | null,
+    qrPlatform: "kakao" as QrPlatform,
   },
   {
+    id: "wechat",
+    icon: "💚",
+    labelText: "WeChat",
+    valueKey: "socialValue",
+    href: null as string | null,
+    qrPlatform: "wechat" as QrPlatform,
+  },
+  {
+    id: "email",
     icon: "✉",
     labelKey: "email",
-    valueKey:  "emailValue",
-    href:      "mailto:booking@sohoresidencehotel.vn",
+    valueKey: "emailValue",
+    href: "mailto:booking@sohoresidencehotel.vn",
+    qrPlatform: null as QrPlatform | null,
   },
 ] as const;
 
 export default function ContactSection() {
   const t = useTranslations("contact");
+  const [qrPlatform, setQrPlatform] = useState<QrPlatform | null>(null);
 
   return (
     <section
@@ -72,41 +91,57 @@ export default function ContactSection() {
         </div>
 
         {/* ── Contact channel cards ───────────────────────────────────────── */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-14">
-          {CHANNELS.map(({ icon, labelKey, valueKey, href }, i) => (
-            <AnimateInView key={labelKey} delay={i * 0.08} direction="up">
-              <a
-                href={href}
-                target={href.startsWith("http") ? "_blank" : undefined}
-                rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
-                className="
-                  group flex flex-col justify-between p-6 h-full
-                  rounded-xl border border-[#e9ecef]
-                  bg-white shadow-sm
-                  hover:border-[#c99a2c] hover:shadow-md
-                  transition-all duration-300
-                "
-              >
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-14">
+          {CHANNELS.map((ch, i) => {
+            const label = "labelText" in ch ? ch.labelText : t(ch.labelKey);
+            const cardClass =
+              "group flex flex-col justify-between p-6 h-full w-full text-left rounded-xl border border-[#e9ecef] bg-white shadow-sm hover:border-[#c99a2c] hover:shadow-md transition-all duration-300 cursor-pointer";
+            const inner = (
+              <>
                 <div>
                   <span className="text-2xl transition-transform duration-300 group-hover:scale-110 inline-block mb-3 p-2 bg-[#f8f9fa] rounded-lg">
-                    {icon}
+                    {ch.icon}
                   </span>
                   <div>
                     <span className="block font-sans text-[10px] font-semibold tracking-[0.18em] uppercase text-[#6c757d] mb-1.5">
-                      {t(labelKey)}
+                      {label}
                     </span>
-                    <span className="block font-sans text-sm font-semibold text-[#1e2022] group-hover:text-[#c99a2c] transition-colors duration-300 leading-snug">
-                      {t(valueKey)}
+                    <span className="block font-sans text-[13px] font-semibold text-[#1e2022] group-hover:text-[#c99a2c] transition-colors duration-300 leading-snug break-all">
+                      {t(ch.valueKey)}
                     </span>
                   </div>
                 </div>
 
                 <span className="inline-flex items-center gap-1.5 font-sans text-[10px] font-bold tracking-[0.15em] uppercase text-[#c99a2c] mt-4">
-                  Kết nối <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
+                  {ch.qrPlatform ? "QR" : "Kết nối"}{" "}
+                  <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
                 </span>
-              </a>
-            </AnimateInView>
-          ))}
+              </>
+            );
+
+            return (
+              <AnimateInView key={ch.id} delay={i * 0.08} direction="up">
+                {ch.href ? (
+                  <a
+                    href={ch.href}
+                    target={ch.href.startsWith("http") ? "_blank" : undefined}
+                    rel={ch.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                    className={cardClass}
+                  >
+                    {inner}
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setQrPlatform(ch.qrPlatform)}
+                    className={cardClass}
+                  >
+                    {inner}
+                  </button>
+                )}
+              </AnimateInView>
+            );
+          })}
         </div>
 
         {/* ── Bottom CTA ──────────────────────────────────────────────────── */}
@@ -157,6 +192,11 @@ export default function ContactSection() {
         </AnimateInView>
 
       </div>
+      <QrContactModal
+        isOpen={!!qrPlatform}
+        initialPlatform={qrPlatform}
+        onClose={() => setQrPlatform(null)}
+      />
     </section>
   );
 }
