@@ -1094,8 +1094,20 @@ export default function BookingPageClient() {
         .map((it) => `${it.room.meta?.nameVi || it.room.title} (x${it.qty})`)
         .join(", ");
 
-      const arrivalHour = formattedArrivalTime;
-      const arrivalNote = `[Dự kiến đến: ${arrivalHour}${arrivalDayOffset > 0 ? ` (+${arrivalDayOffset} ngày)` : ""}]`;
+      let arrivalHour: string | undefined = formattedArrivalTime;
+      let arrivalNote = `[Dự kiến đến: ${formattedArrivalTime}]`;
+
+      if (arrivalDayOffset > 0) {
+        // GoHost attaches arrival_hour directly to checkin_date, so omit arrival_hour for next-day late arrivals
+        // and write the exact calendar date in notes so reception sees the real date (e.g. 17/12/2026).
+        arrivalHour = undefined;
+        const [y, m, d] = checkIn.split("-").map(Number);
+        const exactDate = new Date(y, m - 1, d + arrivalDayOffset);
+        const exactDateStr = `${String(exactDate.getDate()).padStart(2, "0")}/${String(
+          exactDate.getMonth() + 1
+        ).padStart(2, "0")}/${exactDate.getFullYear()}`;
+        arrivalNote = `[Dự kiến đến: ${formattedArrivalTime} ngày ${exactDateStr} (nhận phòng muộn)]`;
+      }
 
       const paymentNote =
         paymentMethod === "wise"
@@ -1106,11 +1118,46 @@ export default function BookingPageClient() {
         .filter(Boolean)
         .join(" - ");
 
+      // Expand selectedItems into individual booking_rooms entries and distribute guests per room
+      const expandedRooms: Array<{
+        roomTypeId: string;
+        ratePlanId?: string;
+        estimatedPrice?: number;
+        daysBreakdown?: Array<{ day: string; price: number }>;
+        occupancyAdults: number;
+        maxCap: number;
+      }> = [];
+
+      for (const item of selectedItems) {
+        const rp = item.room.rate_plans?.[0];
+        const maxCap = item.room.occ_adults || item.room.meta?.maxOccupancy || 1;
+        for (let i = 0; i < item.qty; i++) {
+          expandedRooms.push({
+            roomTypeId: item.room.id,
+            ratePlanId: rp?.id,
+            estimatedPrice: rp?.estimated_total_price,
+            daysBreakdown: rp?.days_breakdown,
+            occupancyAdults: 1,
+            maxCap,
+          });
+        }
+      }
+
+      let remainingGuests = Math.max(0, adults + children - expandedRooms.length);
+      for (const r of expandedRooms) {
+        if (remainingGuests <= 0) break;
+        const canAdd = Math.max(0, r.maxCap - r.occupancyAdults);
+        const add = Math.min(canAdd, remainingGuests);
+        r.occupancyAdults += add;
+        remainingGuests -= add;
+      }
+
       const payload = {
         checkIn,
         checkOut,
         roomTypeId: primaryItem.room.id,
         ratePlanId: ratePlan?.id,
+        rooms: expandedRooms.map(({ maxCap: _maxCap, ...rest }) => rest),
         adults,
         children,
         arrivalHour,

@@ -129,11 +129,20 @@ export interface CustomerPayload {
   country?: string;
 }
 
+export interface BookingRoomInput {
+  roomTypeId: string;
+  ratePlanId?: string;
+  estimatedPrice?: number;
+  daysBreakdown?: DayBreakdown[];
+  occupancyAdults?: number;
+}
+
 export interface CreateBookingParams {
   checkIn: string;
   checkOut: string;
-  roomTypeId: string;
+  roomTypeId?: string;
   ratePlanId?: string;
+  rooms?: BookingRoomInput[];
   adults: number;
   children?: number;
   customer: CustomerPayload;
@@ -260,6 +269,7 @@ export async function createGoHostBooking(params: CreateBookingParams) {
     checkOut,
     roomTypeId,
     ratePlanId,
+    rooms,
     adults,
     children = 0,
     customer,
@@ -272,19 +282,33 @@ export async function createGoHostBooking(params: CreateBookingParams) {
 
   const url = `${GOHOST_CONFIG.baseUrl}/properties/${GOHOST_CONFIG.propertyId}/bookings`;
 
-  const bookingRoomsPayload: any = {
-    room_type_id: roomTypeId,
+  const buildRoomPayload = (r: BookingRoomInput) => {
+    const item: any = {
+      room_type_id: r.roomTypeId,
+    };
+    if (r.ratePlanId) item.rate_plan_id = r.ratePlanId;
+    if (r.daysBreakdown && r.daysBreakdown.length > 0) {
+      item.days_breakdown = r.daysBreakdown;
+    } else if (r.estimatedPrice) {
+      item.default_rate = r.estimatedPrice;
+    }
+    if (typeof r.occupancyAdults === "number" && r.occupancyAdults >= 1) {
+      item.occupancy_adults = r.occupancyAdults;
+    }
+    return item;
   };
 
-  if (ratePlanId) {
-    bookingRoomsPayload.rate_plan_id = ratePlanId;
-  }
-  if (estimatedPrice) {
-    bookingRoomsPayload.default_rate = estimatedPrice;
-  }
-  if (daysBreakdown && daysBreakdown.length > 0) {
-    bookingRoomsPayload.days_breakdown = daysBreakdown;
-  }
+  const bookingRoomsList =
+    rooms && rooms.length > 0
+      ? rooms.map(buildRoomPayload)
+      : [
+          buildRoomPayload({
+            roomTypeId: roomTypeId || "",
+            ratePlanId,
+            estimatedPrice,
+            daysBreakdown,
+          }),
+        ];
 
   const payload: any = {
     checkin_date: checkIn,
@@ -296,7 +320,7 @@ export async function createGoHostBooking(params: CreateBookingParams) {
       email: customer.email ? customer.email.trim() : null,
       country: customer.country ? customer.country.trim().toUpperCase() : null,
     },
-    booking_rooms: [bookingRoomsPayload],
+    booking_rooms: bookingRoomsList,
     occupancy_adults: adults,
     occupancy_children: children,
     payment_collect: "property",

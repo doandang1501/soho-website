@@ -9,6 +9,7 @@ export async function POST(request: NextRequest) {
       checkOut,
       roomTypeId,
       ratePlanId,
+      rooms,
       adults = 1,
       children = 0,
       customer,
@@ -26,7 +27,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!roomTypeId) {
+    if ((!rooms || !Array.isArray(rooms) || rooms.length === 0) && !roomTypeId) {
       return NextResponse.json(
         { success: false, error: "Vui lòng chọn loại phòng." },
         { status: 400 }
@@ -59,6 +60,7 @@ export async function POST(request: NextRequest) {
       checkOut,
       roomTypeId,
       ratePlanId,
+      rooms,
       adults: Number(adults) || 1,
       children: Number(children) || 0,
       customer,
