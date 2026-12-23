@@ -38,7 +38,8 @@ export default function LanguageSwitcher() {
       ? pathname                                              // "/" or "/rooms"
       : `/${next}${pathname === "/" ? "" : pathname}`;       // "/vi" or "/vi/rooms"
 
-    window.location.href = path || "/";
+    const search = typeof window !== "undefined" ? window.location.search : "";
+    window.location.href = (path || "/") + search;
   };
 
   return (

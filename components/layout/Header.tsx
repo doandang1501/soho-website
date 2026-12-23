@@ -149,7 +149,7 @@ export default function Header() {
                 href={localePath("/booking")}
                 className="hidden sm:inline-flex items-center gap-1.5 bg-[#c99a2c] text-white px-4 py-2 rounded-lg font-sans text-xs uppercase font-bold tracking-wider hover:bg-[#a77b1b] transition-all shadow-xs"
               >
-                Đặt phòng
+                {locale === "vi" ? "Đặt phòng" : locale === "zh" ? "立即预订" : "Book Now"}
               </Link>
 
               {/* Mobile hamburger */}
@@ -231,7 +231,7 @@ export default function Header() {
                 onClick={() => setMobileOpen(false)}
                 className="w-full inline-flex items-center justify-center bg-[#c99a2c] text-white py-3.5 rounded-xl font-sans text-xs uppercase font-bold tracking-wider shadow-sm"
               >
-                Đặt phòng ngay →
+                {locale === "vi" ? "Đặt phòng ngay →" : locale === "zh" ? "立即预订 →" : "Book Now →"}
               </Link>
             </div>
 

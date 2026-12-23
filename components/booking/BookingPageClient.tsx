@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, AnimatePresence } from "framer-motion";
 import DatePicker from "@/components/ui/DatePicker";
+import LegalModal, { type LegalDocType } from "@/components/ui/LegalModal";
 import type { AvailableRoomType, RatePlan } from "@/lib/gohost";
 import { Link, useRouter } from "@/navigation";
 
@@ -839,6 +840,27 @@ export default function BookingPageClient() {
 
   // Payment state
   const [paymentMethod, setPaymentMethod] = useState<"wise" | "zelle" | null>(null);
+  const [agreedLegal, setAgreedLegal] = useState<boolean>(false);
+  const [legalModalDoc, setLegalModalDoc] = useState<LegalDocType | null>(null);
+  const [usdRate, setUsdRate] = useState<number | null>(null);
+  const [usdRateSource, setUsdRateSource] = useState<string>("Vietcombank");
+
+  // Fetch live Vietcombank USD transfer exchange rate for Zelle conversion
+  useEffect(() => {
+    let active = true;
+    fetch("/api/exchange-rate")
+      .then((r) => r.json())
+      .then((res) => {
+        if (active && res?.success && res?.usdToVnd) {
+          setUsdRate(Number(res.usdToVnd));
+          if (res.source) setUsdRateSource(res.source);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
   const [selectedCurrency, setSelectedCurrency] = useState("SGD");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [createdBooking, setCreatedBooking] = useState<any>(null);
@@ -1082,6 +1104,16 @@ export default function BookingPageClient() {
       setFormError(txt.errPaymentMethod);
       return;
     }
+    if (!agreedLegal) {
+      setFormError(
+        locale === "vi"
+          ? "Vui lòng đọc và đồng ý với Chính sách bảo mật và Điều khoản dịch vụ trước khi đặt phòng."
+          : locale === "zh"
+          ? "请在完成预订前阅读并同意隐私政策及服务条款。"
+          : "Please read and agree to the Privacy Policy and Terms & Conditions before confirming."
+      );
+      return;
+    }
 
     setIsSubmitting(true);
     setFormError("");
@@ -1109,10 +1141,15 @@ export default function BookingPageClient() {
         arrivalNote = `[Dự kiến đến: ${formattedArrivalTime} ngày ${exactDateStr} (nhận phòng muộn)]`;
       }
 
+      const zelleUsdNote =
+        usdRate && totalPrice > 0
+          ? `$${(totalPrice / usdRate).toFixed(2)} USD @ ${new Intl.NumberFormat("vi-VN").format(usdRate)}`
+          : "USD";
+
       const paymentNote =
         paymentMethod === "wise"
           ? `[Phương thức TT: Wise (${selectedCurrency})]`
-          : `[Phương thức TT: Zelle (USD)]`;
+          : `[Phương thức TT: Zelle (${zelleUsdNote})]`;
 
       const fullNotes = [`[Phòng: ${roomSummaryNote}]`, arrivalNote, paymentNote]
         .filter(Boolean)
@@ -2318,6 +2355,43 @@ export default function BookingPageClient() {
                           </div>
 
                           {/* QR + Details */}
+                          {/* Live Vietcombank USD Conversion Box for Zelle */}
+                          {usdRate && totalPrice > 0 && (() => {
+                            const usdAmount = (totalPrice / usdRate).toFixed(2);
+                            const formattedRate = new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-US").format(usdRate);
+                            return (
+                              <div className="p-3 rounded-xl bg-[#fff9eb] border border-[#c99a2c]/35 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                                <div>
+                                  <span className="block font-sans text-[10px] font-bold uppercase tracking-wider text-[#9e7415]">
+                                    {locale === "vi"
+                                      ? "Số tiền quy đổi (Zelle USD)"
+                                      : locale === "zh"
+                                      ? "折合美元金额 (Zelle USD)"
+                                      : "Converted Amount (Zelle USD)"}
+                                  </span>
+                                  <div className="flex items-center gap-2 mt-0.5">
+                                    <span className="font-serif text-xl font-bold text-[#1e2022]">
+                                      ${usdAmount} USD
+                                    </span>
+                                    <CopyIconButton valueToCopy={usdAmount} />
+                                  </div>
+                                </div>
+                                <div className="sm:text-right font-sans text-[11px] text-[#6c757d]">
+                                  <span className="block font-semibold text-[#495057]">
+                                    1 USD = {formattedRate} {locale === "vi" ? "VNĐ" : "VND"}
+                                  </span>
+                                  <span className="block text-[10px] text-[#868e96]">
+                                    {locale === "vi"
+                                      ? `Tỷ giá mua chuyển khoản ${usdRateSource}`
+                                      : locale === "zh"
+                                      ? `${usdRateSource} 现汇买入价参考`
+                                      : `${usdRateSource} transfer buying rate`}
+                                  </span>
+                                </div>
+                              </div>
+                            );
+                          })()}
+
                           <div className="grid grid-cols-1 sm:grid-cols-[110px_1fr] gap-3 items-start pt-1">
                             <div className="flex sm:flex-col items-center gap-2.5 p-2 rounded-lg border border-[#e9ecef] bg-[#f8f9fa] shrink-0">
                               <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-md bg-white p-1 border border-[#e9ecef]">
@@ -2482,6 +2556,43 @@ export default function BookingPageClient() {
                             </span>
                           </div>
 
+                          {/* Live Vietcombank USD Conversion Box for Zelle */}
+                          {usdRate && totalPrice > 0 && (() => {
+                            const usdAmount = (totalPrice / usdRate).toFixed(2);
+                            const formattedRate = new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-US").format(usdRate);
+                            return (
+                              <div className="p-3 rounded-xl bg-[#fff9eb] border border-[#c99a2c]/35 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                                <div>
+                                  <span className="block font-sans text-[10px] font-bold uppercase tracking-wider text-[#9e7415]">
+                                    {locale === "vi"
+                                      ? "Số tiền quy đổi (Zelle USD)"
+                                      : locale === "zh"
+                                      ? "折合美元金额 (Zelle USD)"
+                                      : "Converted Amount (Zelle USD)"}
+                                  </span>
+                                  <div className="flex items-center gap-2 mt-0.5">
+                                    <span className="font-serif text-xl font-bold text-[#1e2022]">
+                                      ${usdAmount} USD
+                                    </span>
+                                    <CopyIconButton valueToCopy={usdAmount} />
+                                  </div>
+                                </div>
+                                <div className="sm:text-right font-sans text-[11px] text-[#6c757d]">
+                                  <span className="block font-semibold text-[#495057]">
+                                    1 USD = {formattedRate} {locale === "vi" ? "VNĐ" : "VND"}
+                                  </span>
+                                  <span className="block text-[10px] text-[#868e96]">
+                                    {locale === "vi"
+                                      ? `Tỷ giá mua chuyển khoản ${usdRateSource}`
+                                      : locale === "zh"
+                                      ? `${usdRateSource} 现汇买入价参考`
+                                      : `${usdRateSource} transfer buying rate`}
+                                  </span>
+                                </div>
+                              </div>
+                            );
+                          })()}
+
                           <div className="grid grid-cols-1 sm:grid-cols-[110px_1fr] gap-3 items-start pt-1">
                             <div className="flex sm:flex-col items-center gap-2.5 p-2 rounded-lg border border-[#e9ecef] bg-[#f8f9fa] shrink-0">
                               <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-md bg-white p-1 border border-[#e9ecef]">
@@ -2530,6 +2641,102 @@ export default function BookingPageClient() {
                       )}
                     </div>
 
+                    {/* Legal Consent Checkbox (Required before confirming booking) */}
+                    <div className="pt-4 border-t border-[#e9ecef]">
+                      <label className="flex items-start gap-3 cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={agreedLegal}
+                          onChange={(e) => {
+                            setAgreedLegal(e.target.checked);
+                            if (e.target.checked) setFormError("");
+                          }}
+                          className="mt-0.5 w-4 h-4 rounded border-[#ced4da] accent-[#c99a2c] cursor-pointer shrink-0"
+                        />
+                        <span className="font-sans text-xs sm:text-sm text-[#495057] leading-relaxed">
+                          {locale === "vi" ? (
+                            <>
+                              Tôi đã đọc và đồng ý với{" "}
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  setLegalModalDoc("privacy");
+                                }}
+                                className="font-semibold text-[#c99a2c] hover:text-[#a77b1b] underline underline-offset-2 cursor-pointer"
+                              >
+                                Chính sách bảo mật
+                              </button>{" "}
+                              và{" "}
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  setLegalModalDoc("terms");
+                                }}
+                                className="font-semibold text-[#c99a2c] hover:text-[#a77b1b] underline underline-offset-2 cursor-pointer"
+                              >
+                                Điều khoản dịch vụ
+                              </button>{" "}
+                              của SOHO Residence &amp; Hotel.
+                            </>
+                          ) : locale === "zh" ? (
+                            <>
+                              我已阅读并同意 SOHO Residence &amp; Hotel 的{" "}
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  setLegalModalDoc("privacy");
+                                }}
+                                className="font-semibold text-[#c99a2c] hover:text-[#a77b1b] underline underline-offset-2 cursor-pointer"
+                              >
+                                隐私政策
+                              </button>{" "}
+                              和{" "}
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  setLegalModalDoc("terms");
+                                }}
+                                className="font-semibold text-[#c99a2c] hover:text-[#a77b1b] underline underline-offset-2 cursor-pointer"
+                              >
+                                服务条款
+                              </button>
+                              。
+                            </>
+                          ) : (
+                            <>
+                              I have read and agree to the{" "}
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  setLegalModalDoc("privacy");
+                                }}
+                                className="font-semibold text-[#c99a2c] hover:text-[#a77b1b] underline underline-offset-2 cursor-pointer"
+                              >
+                                Privacy Policy
+                              </button>{" "}
+                              and{" "}
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  setLegalModalDoc("terms");
+                                }}
+                                className="font-semibold text-[#c99a2c] hover:text-[#a77b1b] underline underline-offset-2 cursor-pointer"
+                              >
+                                Terms &amp; Conditions
+                              </button>{" "}
+                              of SOHO Residence &amp; Hotel.
+                            </>
+                          )}
+                        </span>
+                      </label>
+                    </div>
+
                     <div className="flex items-center justify-between pt-4 border-t border-[#e9ecef]">
                       <button
                         type="button"
@@ -2541,11 +2748,11 @@ export default function BookingPageClient() {
 
                       <button
                         type="button"
-                        disabled={isSubmitting}
+                        disabled={isSubmitting || !agreedLegal}
                         onClick={handleSubmitBooking}
                         className="
                           bg-[#c99a2c] text-white px-8 py-3.5 rounded-xl font-sans text-xs uppercase tracking-wider font-bold
-                          hover:bg-[#a77b1b] transition-all cursor-pointer shadow-md disabled:opacity-50
+                          hover:bg-[#a77b1b] transition-all cursor-pointer shadow-md disabled:opacity-45 disabled:cursor-not-allowed
                         "
                       >
                         {isSubmitting ? txt.confirmingBooking : txt.confirmBooking}
@@ -2641,49 +2848,6 @@ export default function BookingPageClient() {
                       "
                     >
                       {txt.continueBtn}
-                    </button>
-                  )}
-
-                  {currentStep === 2 && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (!fullName.trim()) {
-                          setFormError(txt.errName);
-                          return;
-                        }
-                        if (!phone.trim()) {
-                          setFormError(txt.errPhone);
-                          return;
-                        }
-                        if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-                          setFormError(txt.errEmail);
-                          return;
-                        }
-                        setFormError("");
-                        setCurrentStep(3);
-                        window.scrollTo({ top: 0, behavior: "smooth" });
-                      }}
-                      className="
-                        w-full py-3.5 rounded-xl font-sans text-xs uppercase tracking-wider font-bold
-                        bg-[#c99a2c] text-white hover:bg-[#a77b1b] transition-all cursor-pointer shadow-md
-                      "
-                    >
-                      {txt.proceedToPaymentBtn}
-                    </button>
-                  )}
-
-                  {currentStep === 3 && (
-                    <button
-                      type="button"
-                      disabled={isSubmitting}
-                      onClick={handleSubmitBooking}
-                      className="
-                        w-full py-3.5 rounded-xl font-sans text-xs uppercase tracking-wider font-bold
-                        bg-[#c99a2c] text-white hover:bg-[#a77b1b] transition-all cursor-pointer shadow-md disabled:opacity-50
-                      "
-                    >
-                      {isSubmitting ? txt.confirmingBooking : txt.confirmReservationBtn}
                     </button>
                   )}
                 </div>
@@ -2846,9 +3010,9 @@ export default function BookingPageClient() {
               {currentStep === 3 && (
                 <button
                   type="button"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || !agreedLegal}
                   onClick={handleSubmitBooking}
-                  className="px-6 py-2.5 rounded-xl bg-[#c99a2c] text-white font-sans text-xs uppercase font-bold hover:bg-[#a77b1b] disabled:opacity-50 shadow-xs cursor-pointer"
+                  className="px-6 py-2.5 rounded-xl bg-[#c99a2c] text-white font-sans text-xs uppercase font-bold hover:bg-[#a77b1b] disabled:opacity-45 disabled:cursor-not-allowed shadow-xs cursor-pointer"
                 >
                   {isSubmitting ? txt.confirmingBooking : txt.confirmReservationBtn}
                 </button>
@@ -2857,6 +3021,12 @@ export default function BookingPageClient() {
           </div>
         </div>
       )}
+
+      {/* ── LEGAL DOCUMENT POPUP MODAL (Privacy Policy / Terms) ─────────── */}
+      <LegalModal
+        docType={legalModalDoc}
+        onClose={() => setLegalModalDoc(null)}
+      />
 
       {/* ── ROOM DETAIL MODAL (Gallery & Full Info) ───────────────────────── */}
       <AnimatePresence>

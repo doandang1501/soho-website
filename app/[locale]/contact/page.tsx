@@ -1,24 +1,17 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import AnimateInView from "@/components/ui/AnimateInView";
+import ContactChannelsList from "@/components/sections/ContactChannelsList";
 
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "Contact SOHO Residence & Hotel in District 1, Ho Chi Minh City. Reach us via email, phone, WhatsApp, Zalo, or Telegram. Dedicated response.",
+    "Contact SOHO Residence & Hotel in District 1, Ho Chi Minh City. Reach us via email, phone, WhatsApp, Zalo, WeChat, or KakaoTalk. Dedicated response.",
   openGraph: {
     title: "Contact | SOHO Residence & Hotel",
     images: [{ url: "/images/hero_3.webp" }],
   },
 };
-
-const CONTACT_CHANNELS = [
-  { icon: "✉",  label: "Email",                  value: "booking@sohoresidencehotel.vn", href: "mailto:booking@sohoresidencehotel.vn" },
-  { icon: "📞", label: "Phone / Zalo",            value: "(+84) 91 771 9966",             href: "tel:+84917719966"                    },
-  { icon: "💬", label: "WhatsApp / Viber",        value: "(+84) 91 771 9966",             href: "https://wa.me/84917719966"           },
-  { icon: "🌐", label: "WeChat / KakaoTalk",      value: "@sohoresidencehotel",           href: "https://t.me/sohoresidencehotel"     },
-  { icon: "📍", label: "Address",                 value: "100 Cô Giang, Cầu Ông Lãnh, HCMC", href: "https://maps.google.com/?q=QM7V%2BFR+Cau+Ong+Lanh,+Ho+Chi+Minh,+Vietnam" },
-] as const;
 
 export default async function ContactPage({
   params,
@@ -58,38 +51,7 @@ export default async function ContactPage({
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-10">
 
           {/* ── Contact cards (col-span-2) ─────────────────────────────── */}
-          <div className="lg:col-span-2 flex flex-col gap-4">
-            {CONTACT_CHANNELS.map(({ icon, label, value, href }, i) => (
-              <AnimateInView key={label} delay={i * 0.08} direction="left">
-                <a
-                  href={href}
-                  target={href.startsWith("http") ? "_blank" : undefined}
-                  rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
-                  className="
-                    group flex items-start gap-5 p-6
-                    border border-[#e9ecef] bg-[#f8f9fa]
-                    hover:border-[rgba(201,168,76,0.45)] hover:bg-[rgba(201,168,76,0.04)]
-                    transition-all duration-300
-                  "
-                >
-                  <span className="text-2xl flex-shrink-0 transition-transform duration-300 group-hover:scale-110">
-                    {icon}
-                  </span>
-                  <div>
-                    <span className="block font-sans text-[10px] tracking-[0.18em] uppercase text-[#6c757d] mb-1">
-                      {label}
-                    </span>
-                    <span className="block font-sans text-sm text-[#1e2022] group-hover:text-[var(--color-gold)] transition-colors duration-300">
-                      {value}
-                    </span>
-                  </div>
-                  <span className="ml-auto self-center text-[var(--color-gold)] opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-sm">
-                    →
-                  </span>
-                </a>
-              </AnimateInView>
-            ))}
-          </div>
+          <ContactChannelsList />
 
           {/* ── Map (col-span-3) ──────────────────────────────────────── */}
           <AnimateInView direction="right" delay={0.15} className="lg:col-span-3">

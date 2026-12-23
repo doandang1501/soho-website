@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { Link } from "@/navigation";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import QrContactModal from "@/components/ui/QrContactModal";
@@ -185,12 +185,12 @@ export default function Footer() {
             {t("rights")}
           </p>
           <div className="flex gap-6">
-            <a href="#" className="font-sans text-xs text-[#6c757d] hover:text-[#c99a2c] transition-colors duration-200">
+            <Link href="/privacy-policy" className="font-sans text-xs text-[#6c757d] hover:text-[#c99a2c] transition-colors duration-200">
               {t("links.privacy")}
-            </a>
-            <a href="#" className="font-sans text-xs text-[#6c757d] hover:text-[#c99a2c] transition-colors duration-200">
+            </Link>
+            <Link href="/terms-of-service" className="font-sans text-xs text-[#6c757d] hover:text-[#c99a2c] transition-colors duration-200">
               {t("links.terms")}
-            </a>
+            </Link>
           </div>
         </div>
       </div>

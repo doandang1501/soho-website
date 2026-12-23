@@ -148,27 +148,32 @@ export default async function RoomsPage({
                   </div>
 
                   {/* Price + CTA */}
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-t border-[#e9ecef] pt-5 md:pt-6">
-                    <div>
-                      <span className="block font-sans text-[10px] uppercase tracking-[0.12em] text-[#6c757d] mb-0.5">
-                        {t("from")}
+                  <div className="flex flex-col gap-4 border-t border-[#e9ecef] pt-5 md:pt-6">
+                    <div className="space-y-1">
+                      <span className="block font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6c757d]">
+                        {t("startingRateLabel")}
                       </span>
-                      <span className="font-serif text-lg sm:text-xl text-[var(--color-gold)]">
-                        {t(`${room.key}.price`)}
-                        <span className="font-sans text-xs text-[#6c757d] ml-1">{t("perNight")}</span>
-                      </span>
+                      <div className="font-serif text-xl sm:text-2xl font-semibold text-[var(--color-gold)] whitespace-nowrap">
+                        {t(`${room.key}.startingRateDisplay`)}
+                      </div>
+                      <p className="font-sans text-xs sm:text-sm font-medium text-[#1e2022] pt-0.5">
+                        {t(`${room.key}.standardGuestsNote`)}
+                      </p>
+                      <p className="font-sans text-xs text-[#6c757d] leading-relaxed">
+                        {t("startingRateNote")}
+                      </p>
                     </div>
 
-                    {/* VIEW DETAILS button — styled via parent group-hover */}
+                    {/* CTA button — styled via parent group-hover */}
                     <span className="
-                      inline-flex items-center gap-2 self-start sm:self-auto
-                      border border-[var(--color-gold)] text-[var(--color-gold)]
-                      font-sans font-medium text-xs tracking-[0.15em] uppercase
-                      px-5 sm:px-6 py-3
-                      group-hover:bg-[var(--color-gold)] group-hover:text-[var(--color-charcoal)]
+                      inline-flex items-center justify-center gap-2 self-start
+                      bg-[var(--color-gold)] text-[var(--color-charcoal)]
+                      font-sans font-semibold text-xs tracking-[0.14em] uppercase
+                      px-5 sm:px-6 py-3.5 rounded-lg
+                      group-hover:bg-[var(--color-gold-light)]
                       transition-all duration-300
                     ">
-                      {t("viewDetails")}
+                      {t("checkRatesCta")}
                       <span className="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
                     </span>
                   </div>

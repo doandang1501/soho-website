@@ -137,20 +137,76 @@ export default function RoomDetailHero({
               </p>
             </AnimateInView>
 
-            {/* Specs grid */}
+            {/* Specs grid — 2x2 layout (Mobile & Desktop) + Full-width Bed Type line */}
             <AnimateInView direction="right" delay={0.2}>
-              <div className="grid grid-cols-3 gap-px bg-[var(--color-border)] mb-8 border border-[#e9ecef]">
-                {specs.map(({ label, value }) => (
-                  <div key={label} className="bg-[#f8f9fa] px-4 py-4 text-center">
-                    <span className="block font-sans text-[10px] tracking-[0.15em] uppercase text-[#6c757d] mb-1">
-                      {label}
-                    </span>
-                    <span className="block font-sans text-sm font-medium text-[#1e2022]">
-                      {value}
-                    </span>
+              {(() => {
+                const roomMeta =
+                  roomKey === "studio"
+                    ? {
+                        bedrooms: locale === "vi" ? "Không gian mở" : locale === "zh" ? "开放式" : "Open plan",
+                        bathrooms: locale === "vi" ? "1 phòng tắm" : locale === "zh" ? "1间浴室" : "1 Bathroom",
+                      }
+                    : roomKey === "twobed"
+                    ? {
+                        bedrooms: locale === "vi" ? "2 phòng ngủ" : locale === "zh" ? "2间卧室" : "2 Bedrooms",
+                        bathrooms: locale === "vi" ? "1 phòng tắm" : locale === "zh" ? "1间浴室" : "1 Bathroom",
+                      }
+                    : {
+                        bedrooms: locale === "vi" ? "3 phòng ngủ" : locale === "zh" ? "3间卧室" : "3 Bedrooms",
+                        bathrooms: locale === "vi" ? "2 phòng tắm" : locale === "zh" ? "2间浴室" : "2 Bathrooms",
+                      };
+
+                const sizeVal = specs[0]?.value || "";
+                const guestsVal = specs[1]?.value || "";
+                const bedVal = specs[2]?.value || "";
+                const bedroomLabel = locale === "vi" ? "Phòng ngủ" : locale === "zh" ? "卧室" : "Bedrooms";
+                const bathroomLabel = locale === "vi" ? "Phòng tắm" : locale === "zh" ? "浴室" : "Bathrooms";
+                const bedTypePrefix = locale === "vi" ? "Loại giường:" : locale === "zh" ? "床型：" : "Bed type:";
+
+                return (
+                  <div className="mb-8 rounded-2xl border border-[#e9ecef] bg-[#f8f9fa] p-4 sm:p-5">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="rounded-xl bg-white border border-[#e9ecef] p-3.5 text-center">
+                        <span className="block font-sans text-[10px] tracking-[0.14em] uppercase text-[#6c757d] mb-1">
+                          {specs[0]?.label}
+                        </span>
+                        <span className="block font-sans text-sm sm:text-base font-semibold text-[#1e2022]">
+                          {sizeVal}
+                        </span>
+                      </div>
+                      <div className="rounded-xl bg-white border border-[#e9ecef] p-3.5 text-center">
+                        <span className="block font-sans text-[10px] tracking-[0.14em] uppercase text-[#6c757d] mb-1">
+                          {specs[1]?.label}
+                        </span>
+                        <span className="block font-sans text-sm sm:text-base font-semibold text-[#1e2022]">
+                          {guestsVal}
+                        </span>
+                      </div>
+                      <div className="rounded-xl bg-white border border-[#e9ecef] p-3.5 text-center">
+                        <span className="block font-sans text-[10px] tracking-[0.14em] uppercase text-[#6c757d] mb-1">
+                          {bedroomLabel}
+                        </span>
+                        <span className="block font-sans text-sm sm:text-base font-semibold text-[#1e2022]">
+                          {roomMeta.bedrooms}
+                        </span>
+                      </div>
+                      <div className="rounded-xl bg-white border border-[#e9ecef] p-3.5 text-center">
+                        <span className="block font-sans text-[10px] tracking-[0.14em] uppercase text-[#6c757d] mb-1">
+                          {bathroomLabel}
+                        </span>
+                        <span className="block font-sans text-sm sm:text-base font-semibold text-[#1e2022]">
+                          {roomMeta.bathrooms}
+                        </span>
+                      </div>
+                    </div>
+                    {bedVal && (
+                      <p className="mt-3.5 pt-3 border-t border-[#e9ecef] font-sans text-xs sm:text-sm text-[#495057]">
+                        <span className="font-semibold text-[#1e2022]">{bedTypePrefix}</span> {bedVal}
+                      </p>
+                    )}
                   </div>
-                ))}
-              </div>
+                );
+              })()}
             </AnimateInView>
 
             {/* Features */}
@@ -170,32 +226,41 @@ export default function RoomDetailHero({
 
             {/* Price + CTA */}
             <AnimateInView direction="right" delay={0.3}>
-              <div className="border-t border-[#e9ecef] pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-                <div>
-                  <span className="block font-sans text-[10px] tracking-[0.15em] uppercase text-[#6c757d] mb-1">
-                    {tRooms("from")}
-                  </span>
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="font-serif text-3xl text-[var(--color-gold)]">{price}</span>
-                    <span className="font-sans text-xs text-[#6c757d]">{perNight}</span>
+              <div className="border-t border-[#e9ecef] pt-7">
+                <div className="rounded-2xl bg-[#f8f9fa] border border-[#e9ecef] p-5 sm:p-6 space-y-4">
+                  <div className="space-y-1.5">
+                    <span className="block font-sans text-[11px] font-semibold tracking-[0.16em] uppercase text-[#6c757d]">
+                      {tRooms("startingRateLabel")}
+                    </span>
+                    <div className="font-serif text-2xl sm:text-3xl font-semibold text-[var(--color-gold)] leading-snug whitespace-nowrap">
+                      {roomKey ? tRooms(`${roomKey}.startingRateDisplay`) : `${price} ${perNight}`}
+                    </div>
+                    {roomKey && (
+                      <p className="font-sans text-sm font-medium text-[#1e2022] pt-1">
+                        {tRooms(`${roomKey}.standardGuestsNote`)}
+                      </p>
+                    )}
+                    <p className="font-sans text-xs sm:text-sm text-[#6c757d] leading-relaxed">
+                      {tRooms("startingRateNote")}
+                    </p>
                   </div>
-                </div>
 
-                <Link
-                  href={roomKey ? `/booking?preselectedRoomKey=${roomKey}` : "/booking"}
-                  className="
-                    inline-flex items-center gap-3
-                    bg-[var(--color-gold)] text-[var(--color-charcoal)]
-                    font-sans font-semibold text-xs tracking-[0.18em] uppercase
-                    px-8 py-4 transition-all duration-300
-                    hover:bg-[var(--color-gold-light)]
-                    hover:shadow-[0_0_30px_rgba(201,168,76,0.25)]
-                    active:scale-95 group cursor-pointer
-                  "
-                >
-                  {tRooms("bookNow")}
-                  <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
-                </Link>
+                  <Link
+                    href={roomKey ? `/booking?preselectedRoomKey=${roomKey}` : "/booking"}
+                    className="
+                      w-full inline-flex items-center justify-center gap-3 rounded-xl
+                      bg-[var(--color-gold)] text-[var(--color-charcoal)]
+                      font-sans font-semibold text-xs tracking-[0.16em] uppercase
+                      px-6 py-4 transition-all duration-300
+                      hover:bg-[var(--color-gold-light)]
+                      hover:shadow-[0_0_30px_rgba(201,168,76,0.25)]
+                      active:scale-[0.99] group cursor-pointer
+                    "
+                  >
+                    {tRooms("checkRatesCta")}
+                    <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
+                  </Link>
+                </div>
               </div>
             </AnimateInView>
           </div>

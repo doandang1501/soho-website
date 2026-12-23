@@ -137,9 +137,9 @@ function RoomCard({
 
           {/* Price badge */}
           <div className="absolute top-4 right-4 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full shadow-md border border-white/40">
-            <span className="font-sans text-[10px] tracking-[0.12em] uppercase text-[#6c757d]">{t("from")}</span>
-            <span className="ml-1.5 font-sans text-xs font-bold text-[#c99a2c]">{t(`${room.key}.price`)}</span>
-            <span className="font-sans text-[10px] text-[#6c757d]">{" "}{t("perNight")}</span>
+            <span className="font-sans text-xs font-bold text-[#c99a2c] whitespace-nowrap">
+              {t(`${room.key}.startingRateDisplay`)}
+            </span>
           </div>
 
           {/* Direct booking perk badge (Bear House style) */}
@@ -184,14 +184,27 @@ function RoomCard({
             ))}
           </ul>
 
+          {/* Starting rate & guest policy note */}
+          <div className="mb-5 p-3 rounded-xl bg-[#f8f9fa] border border-[#e9ecef] space-y-1">
+            <span className="block font-sans text-[10px] font-semibold tracking-[0.14em] uppercase text-[#6c757d]">
+              {t("startingRateLabel")}
+            </span>
+            <p className="font-serif text-base font-semibold text-[#c99a2c] whitespace-nowrap">
+              {t(`${room.key}.startingRateDisplay`)}
+            </p>
+            <p className="font-sans text-xs font-medium text-[#1e2022]">
+              {t(`${room.key}.standardGuestsNote`)}
+            </p>
+            <p className="font-sans text-[11px] text-[#6c757d] leading-snug">
+              {t("startingRateNote")}
+            </p>
+          </div>
+
           {/* Bottom Action Bar */}
           <div className="flex items-center justify-between pt-4 border-t border-[#f1f3f5]">
             <span className="inline-flex items-center gap-1.5 font-sans text-xs font-semibold tracking-[0.12em] uppercase text-[#c99a2c] group-hover:text-[#a77b1b] transition-all duration-200">
-              {t("viewDetails")}
+              {t("checkRatesCta")}
               <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
-            </span>
-            <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-              ✓ Đặt trực tiếp
             </span>
           </div>
         </div>

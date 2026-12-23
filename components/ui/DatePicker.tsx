@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { useLocale } from "next-intl";
 import { DayPicker } from "react-day-picker";
 import { motion, AnimatePresence } from "framer-motion";
 import "react-day-picker/style.css";
@@ -28,10 +29,13 @@ function toISO(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
-function formatDisplay(iso: string): string {
+function formatDisplay(iso: string, locale: string): string {
   if (!iso) return "";
   const date = parseISO(iso);
   if (!date) return "";
+  if (locale === "zh") {
+    return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+  }
   return date.toLocaleDateString("en-GB", {
     day:   "2-digit",
     month: "short",
@@ -48,6 +52,7 @@ export default function DatePicker({
   placeholder = "Select date",
   align = "left",
 }: DatePickerProps) {
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const ref  = useRef<HTMLDivElement>(null);
   const selected = parseISO(value);
@@ -96,7 +101,7 @@ export default function DatePicker({
         aria-haspopup="dialog"
         aria-expanded={open}
       >
-        <span className="truncate">{value ? formatDisplay(value) : placeholder}</span>
+        <span className="truncate">{value ? formatDisplay(value, locale) : placeholder}</span>
         <svg
           width="14" height="14" viewBox="0 0 14 14" fill="none"
           className={`flex-shrink-0 transition-colors duration-200 ${open ? "text-[var(--color-gold)]" : "text-[#6c757d] group-hover:text-[var(--color-gold)]"}`}

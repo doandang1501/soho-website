@@ -259,31 +259,35 @@ export default function BookingBar() {
             >
               <div className="px-5 py-5 flex flex-col gap-5">
 
-                <div className="flex gap-4">
-                  <DatePicker
-                    label={t("checkIn")}
-                    id="checkin-mobile"
-                    value={checkIn}
-                    minDate={todayDate}
-                    onChange={handleCheckIn}
-                    placeholder="DD Mon YYYY"
-                    align="left"
-                  />
-                  <DatePicker
-                    label={t("checkOut")}
-                    id="checkout-mobile"
-                    value={checkOut}
-                    minDate={minCheckOutDate}
-                    onChange={(v) => { setCheckOut(v); setError(null); }}
-                    placeholder="DD Mon YYYY"
-                    align="right"
-                  />
-                </div>
-
-                <div className="flex gap-8">
-                  <Counter label={t("rooms")}    value={rooms}    onChange={setRooms}    min={1} />
-                  <Counter label={t("adults")}   value={adults}   onChange={setAdults}   min={1} />
-                  <Counter label={t("children")} value={children} onChange={setChildren} min={0} />
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="rounded-xl border border-[#e9ecef] bg-[#f8f9fa] px-3 py-2.5">
+                    <DatePicker
+                      label={t("checkIn")}
+                      id="checkin-mobile"
+                      value={checkIn}
+                      minDate={todayDate}
+                      onChange={handleCheckIn}
+                      placeholder="DD Mon YYYY"
+                      align="left"
+                    />
+                  </div>
+                  <div className="rounded-xl border border-[#e9ecef] bg-[#f8f9fa] px-3 py-2.5">
+                    <DatePicker
+                      label={t("checkOut")}
+                      id="checkout-mobile"
+                      value={checkOut}
+                      minDate={minCheckOutDate}
+                      onChange={(v) => { setCheckOut(v); setError(null); }}
+                      placeholder="DD Mon YYYY"
+                      align="right"
+                    />
+                  </div>
+                  <div className="rounded-xl border border-[#e9ecef] bg-[#f8f9fa] px-3 py-2.5">
+                    <Counter label={t("adults")} value={adults} onChange={setAdults} min={1} />
+                  </div>
+                  <div className="rounded-xl border border-[#e9ecef] bg-[#f8f9fa] px-3 py-2.5">
+                    <Counter label={t("children")} value={children} onChange={setChildren} min={0} />
+                  </div>
                 </div>
 
                 {error && (
